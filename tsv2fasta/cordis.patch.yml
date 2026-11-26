@@ -1,0 +1,3 @@
+- insert:
+    - id: tsv2fasta
+      name: 'dsh-tsv2fasta'

@@ -1,0 +1,469 @@
+{
+ "molecules": [
+  {
+   "id": "r1_0",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_1",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "T169I",
+      "F170W",
+      "S183V",
+      "V185S",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "L135E",
+      "S176M"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_2",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "K213E",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "E123K"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_3",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "T169I",
+      "S183V",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "L135H",
+      "S176M"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_4",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "S136T",
+      "T139I",
+      "A141I",
+      "T187L",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "S114L",
+      "L135N"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_5",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "A129Q",
+      "S183V",
+      "V185T",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "S131T",
+      "V133W"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_6",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "T139I",
+      "T187L",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "S114Q",
+      "L135D",
+      "N137Y"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_7",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "T169I",
+      "V173I",
+      "S183V",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "S162H"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "r1_8",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "V185S",
+      "T187L",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "L135E",
+      "N137W"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "BMK_v2",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "S183E",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "V133K"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  },
+  {
+   "id": "BMK_v4",
+   "chains": [
+    {
+     "chain": "H",
+     "mutations": [
+      "A141I",
+      "F170S",
+      "S181M",
+      "S183A",
+      "V185A",
+      "K214R",
+      "N297G",
+      "T366W",
+      "K447del"
+     ],
+     "length": 449
+    },
+    {
+     "chain": "L",
+     "mutations": [
+      "F116A",
+      "L135V",
+      "S174A",
+      "S176F",
+      "T178V"
+     ],
+     "length": 214
+    },
+    {
+     "chain": "M",
+     "mutations": [
+      "K214R",
+      "N297G",
+      "T366S",
+      "L368A",
+      "Y407V",
+      "K447del"
+     ],
+     "length": 451
+    },
+    {
+     "chain": "N",
+     "mutations": [],
+     "length": 214
+    }
+   ]
+  }
+ ]
+}

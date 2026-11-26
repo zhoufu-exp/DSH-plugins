@@ -1,0 +1,44 @@
+{
+  "name": "dsh-protparam",
+  "version": "1.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "protparam"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/protparam#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
+  },
+  "type": "module",
+  "description": "Protein physicochemical properties workbench: FASTA or multi-chain TSV to Num_AA, MW, pI and A280.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

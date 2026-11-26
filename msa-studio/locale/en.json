@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MSA Studio",
+    "description": "Align protein sequences as you type, compare every row with a chosen master sequence, and annotate antibody CDRs with ANARCI.",
+    "detail": "docs/DETAIL.md"
+  }
+}

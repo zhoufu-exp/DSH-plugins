@@ -1,0 +1,45 @@
+{
+  "name": "dsh-constant-region-annotator",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "constant-region-annotator"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/constant-region-annotator#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
+  },
+  "type": "module",
+  "description": "Annotate antibody constant-region mutations in EU numbering from FASTA, TSV/CSV or Excel input.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

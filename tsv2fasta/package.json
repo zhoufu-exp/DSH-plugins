@@ -1,0 +1,45 @@
+{
+  "name": "dsh-tsv2fasta",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "tsv2fasta"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/tsv2fasta#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
+  },
+  "type": "module",
+  "description": "Convert an antibody TSV (one row per antibody, one column per chain) into FASTA records with a per-column header suffix such as _H and _L.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

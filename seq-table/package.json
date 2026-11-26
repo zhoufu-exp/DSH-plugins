@@ -1,0 +1,45 @@
+{
+  "name": "dsh-seq-table",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "seq-table"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/seq-table#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
+  },
+  "type": "module",
+  "description": "Convert # comment / >ID.chain sequence text into an Excel table with comment, ID, H, L, M and N columns.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

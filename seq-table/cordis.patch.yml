@@ -1,0 +1,3 @@
+- insert:
+    - id: seq-table
+      name: 'dsh-seq-table'

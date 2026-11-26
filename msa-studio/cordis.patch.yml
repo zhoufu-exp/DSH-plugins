@@ -1,0 +1,7 @@
+- insert:
+    - id: msa-studio
+      name: 'dsh-msa-studio'
+      config:
+        scheme: kabat
+        pythonPath: 'C:\Users\Lenovo\AppData\Local\Programs\Python\Python312\python.exe'
+        hmmerPath: 'C:\cygwin64\usr\local\bin;C:\cygwin64\bin'

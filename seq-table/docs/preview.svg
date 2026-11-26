@@ -1,0 +1,66 @@
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- input card: comment line plus sequence rows -->
+  <rect x="44" y="50" width="248" height="196" rx="14" fill="#ffffff" stroke="#d7dee9" stroke-width="1.5"/>
+  <rect x="60" y="66" width="216" height="164" rx="10" fill="#fbfcfe" stroke="#e6ebf3"/>
+  <rect x="76" y="82" width="104" height="9" rx="4.5" fill="#b7c4d6"/>
+  <rect x="76" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="96" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="116" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="136" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="156" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="176" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="196" y="108" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="76" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="96" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="116" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="136" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="156" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="176" y="134" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="76" y="160" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="96" y="160" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="116" y="160" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+  <rect x="136" y="160" width="14" height="7" rx="3.5" fill="#a9b8cc"/>
+
+  <!-- conversion arrow -->
+  <path d="M306 148h32" stroke="#93a1b6" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M334 141.5 344 148l-10 6.5z" fill="#93a1b6"/>
+
+  <!-- output card: five-column table -->
+  <rect x="348" y="50" width="248" height="196" rx="14" fill="#ffffff" stroke="#d7dee9" stroke-width="1.5"/>
+  <rect x="364" y="66" width="216" height="24" rx="5" fill="#1f4e79"/>
+  <path d="M428 90v130" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M468 90v130" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M508 90v130" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M544 90v130" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M562 90v130" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M364 116h216" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M364 142h216" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M364 168h216" stroke="#e1e7f0" stroke-width="1.2"/>
+  <path d="M364 194h216" stroke="#e1e7f0" stroke-width="1.2"/>
+  <rect x="368" y="97" width="52" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="432" y="97" width="28" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="472" y="97" width="30" height="8" rx="4" fill="#9fb0c8"/>
+  <rect x="512" y="97" width="26" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="368" y="123" width="52" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="432" y="123" width="28" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="472" y="123" width="30" height="8" rx="4" fill="#9fb0c8"/>
+  <rect x="512" y="123" width="26" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="368" y="149" width="52" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="432" y="149" width="28" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="472" y="149" width="30" height="8" rx="4" fill="#9fb0c8"/>
+  <rect x="512" y="149" width="26" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="368" y="175" width="52" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="432" y="175" width="28" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="472" y="175" width="30" height="8" rx="4" fill="#9fb0c8"/>
+  <rect x="512" y="175" width="26" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="368" y="201" width="52" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="432" y="201" width="28" height="8" rx="4" fill="#c8d3e2"/>
+  <rect x="472" y="201" width="30" height="8" rx="4" fill="#9fb0c8"/>
+  <rect x="512" y="201" width="26" height="8" rx="4" fill="#c8d3e2"/>
+
+  <!-- download affordance -->
+  <circle cx="566" cy="232" r="17" fill="#1f4e79"/>
+  <path d="M566 224v10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M561.5 229.5 566 234l4.5-4.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M559.5 238h13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

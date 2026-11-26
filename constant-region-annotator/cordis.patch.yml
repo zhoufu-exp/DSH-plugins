@@ -1,0 +1,3 @@
+- insert:
+    - id: constant-region
+      name: 'dsh-constant-region-annotator'

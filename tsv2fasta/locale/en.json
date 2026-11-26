@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TSV to FASTA",
+    "description": "Adds a “TSV to FASTA” panel beside the other sidebar icons. Paste an antibody table copied from Excel, or drop a .tsv/.csv file: one row is one antibody and one column is one chain, so every non-empty chain cell becomes a FASTA record. Two buttons choose the header: “ID.chain” writes `EX001.H` and “ID_chain” writes `EX001_H`, while the chain comes from the column name (`H`, `VH`, `heavy`, `重链` → H; `scFv` → scFv). The panel also lets you choose the ID and description columns, wrap width (50/60/70/80/100 characters or none), uppercasing, and whether the first row is a header, and can append the description column to each header. Before you copy the records or download the .fasta, it lists what it skipped or cleaned: empty cells, stop characters, non-letter characters, repeated headers and two columns that map to the same chain. Tab-, comma- and semicolon-separated tables are read; Excel workbooks are not. Conversion runs in this browser and nothing is uploaded, but the pasted table is kept in local storage so it survives a reload.",
+    "detail": "docs/DETAIL.md"
+  }
+}

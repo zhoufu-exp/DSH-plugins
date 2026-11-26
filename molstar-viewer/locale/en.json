@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mol* molecular viewer",
+    "description": "Views protein and molecular structures with the Mol* Viewer in a right-Sidebar tab. Open it with the molecule button in the composer tool row, or from the right Sidebar's add-tab control and then the Molecular viewer card; enter a PDB ID, an AlphaFold accession, or a publicly readable structure-file URL and choose Load. The viewer fetches and renders the structure itself, so a network connection is required; download or parse problems appear inside the Mol* view, and the viewer keeps its own light and dark setting instead of following the app theme.",
+    "detail": "docs/DETAIL.md"
+  }
+}

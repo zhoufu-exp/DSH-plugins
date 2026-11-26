@@ -11,6 +11,12 @@
   },
   "workspaces": [
     "download-center",
-    "workspace-editor"
+    "workspace-editor",
+    "molstar-viewer",
+    "msa-studio",
+    "seq-table",
+    "protparam",
+    "tsv2fasta",
+    "constant-region-annotator"
   ]
 }

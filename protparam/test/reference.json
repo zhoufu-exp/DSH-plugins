@@ -1,0 +1,217 @@
+{
+  "single": {
+    "PETER": {
+      "numAa": 5,
+      "mw": 630.6481,
+      "pi": 4.532079887390137,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "INGAR": {
+      "numAa": 5,
+      "mw": 529.5903999999999,
+      "pi": 9.750021171569824,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "ALL20": {
+      "numAa": 20,
+      "mw": 2395.7134,
+      "pi": 6.784552192687988,
+      "absReduced": 2.9177112754806145,
+      "absNonReduced": 2.9177112754806145
+    },
+    "A": {
+      "numAa": 1,
+      "mw": 89.0932,
+      "pi": 5.57001667022705,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "GGGG": {
+      "numAa": 4,
+      "mw": 246.22049999999996,
+      "pi": 5.525000190734862,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "DDDD": {
+      "numAa": 4,
+      "mw": 478.3649,
+      "pi": 4.0500284194946286,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "RRRR": {
+      "numAa": 4,
+      "mw": 642.7581,
+      "pi": 11.999967765808105,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "GD": {
+      "numAa": 2,
+      "mw": 190.154,
+      "pi": 4.299381065368652,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "GE": {
+      "numAa": 2,
+      "mw": 204.1806,
+      "pi": 4.598865699768066,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "MOO": {
+      "numAa": 3,
+      "mw": 623.8074999999999,
+      "pi": 5.275022315979004,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "UUU": {
+      "numAa": 3,
+      "mw": 468.129,
+      "pi": 5.525000190734862,
+      "absReduced": 0.0,
+      "absNonReduced": 0.0
+    },
+    "UBIQUITIN": {
+      "numAa": 76,
+      "mw": 8564.735700000001,
+      "pi": 6.56157283782959,
+      "absReduced": 0.173969174553746,
+      "absNonReduced": 0.173969174553746
+    },
+    "LYSOZYME": {
+      "numAa": 129,
+      "mw": 14313.004,
+      "pi": 9.323756217956543,
+      "absReduced": 2.6178990797459427,
+      "absNonReduced": 2.652832347423364
+    },
+    "DOCTEST": {
+      "numAa": 152,
+      "mw": 17103.1617,
+      "pi": 7.7224523544311525,
+      "absReduced": 1.0185251303564533,
+      "absNonReduced": 1.0258337205570593
+    },
+    "TRASTUZUMAB_HC": {
+      "numAa": 450,
+      "mw": 49284.057499999995,
+      "pi": 8.488052558898929,
+      "absReduced": 1.6392724969935766,
+      "absNonReduced": 1.651954082717317
+    },
+    "TRASTUZUMAB_LC": {
+      "numAa": 214,
+      "mw": 23442.8127,
+      "pi": 7.763831138610841,
+      "absReduced": 1.1048162322262636,
+      "absNonReduced": 1.115480481572077
+    },
+    "INSULIN_A": {
+      "numAa": 21,
+      "mw": 2383.6961,
+      "pi": 4.0500284194946286,
+      "absReduced": 1.2501593638551491,
+      "absNonReduced": 1.355038505118165
+    },
+    "INSULIN_B": {
+      "numAa": 30,
+      "mw": 3429.9208,
+      "pi": 6.903743553161622,
+      "absReduced": 0.8688247262152525,
+      "absNonReduced": 0.9052687164088454
+    }
+  },
+  "multi": {
+    "INSULIN": {
+      "chains": [
+        "INSULIN_A",
+        "INSULIN_B"
+      ],
+      "expected": {
+        "numAa": 51,
+        "mw": 5813.6169,
+        "pi": 5.39853343963623,
+        "absReduced": 1.0251793509131983,
+        "absNonReduced": 1.0896830852407904
+      }
+    },
+    "TRASTUZUMAB": {
+      "chains": [
+        "TRASTUZUMAB_HC",
+        "TRASTUZUMAB_LC"
+      ],
+      "expected": {
+        "numAa": 664,
+        "mw": 72726.87019999999,
+        "pi": 8.326752662658691,
+        "absReduced": 1.466995619454005,
+        "absNonReduced": 1.4807456955572387
+      }
+    },
+    "PETER_INGAR": {
+      "chains": [
+        "PETER",
+        "INGAR"
+      ],
+      "expected": {
+        "numAa": 10,
+        "mw": 1160.2385,
+        "pi": 6.127152442932128,
+        "absReduced": 0.0,
+        "absNonReduced": 0.0
+      }
+    },
+    "RRRR_DDDD": {
+      "chains": [
+        "RRRR",
+        "DDDD"
+      ],
+      "expected": {
+        "numAa": 8,
+        "mw": 1121.123,
+        "pi": 6.065311622619628,
+        "absReduced": 0.0,
+        "absNonReduced": 0.0
+      }
+    },
+    "UBIQUITIN_LYSOZYME": {
+      "chains": [
+        "UBIQUITIN",
+        "LYSOZYME"
+      ],
+      "expected": {
+        "numAa": 205,
+        "mw": 22877.739700000002,
+        "pi": 9.059242439270019,
+        "absReduced": 1.7029654376214447,
+        "absNonReduced": 1.7248207435457446
+      }
+    }
+  },
+  "sequences": {
+    "PETER": "PETER",
+    "INGAR": "INGAR",
+    "ALL20": "ACDEFGHIKLMNPQRSTVWY",
+    "A": "A",
+    "GGGG": "GGGG",
+    "DDDD": "DDDD",
+    "RRRR": "RRRR",
+    "GD": "GD",
+    "GE": "GE",
+    "MOO": "MOO",
+    "UUU": "UUU",
+    "UBIQUITIN": "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+    "LYSOZYME": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+    "DOCTEST": "MAEGEITTFTALTEKFNLPPGNYKKPKLLYCSNGGHFLRILPDGTVDGTRDRSDQHIQLQLSAESVGEVYIKSTETGQYLAMDTSGLLYGSQTPSEECLFLERLEENHYNTYTSKKHAEKNWFVGLKKNGSCKRGPRTHYGQKAILFLPLPV",
+    "TRASTUZUMAB_HC": "EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPEVKFNWYVDGVEVHNAKTKPREEQYNSTYRVVSVLTVLHQDWLNGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK",
+    "TRASTUZUMAB_LC": "DIQMTQSPSSLSASVGDRVTITCRASQDVNTAVAWYQQKPGKAPKLLIYSASFLYSGVPSRFSGSRSGTDFTLTISSLQPEDFATYYCQQHYTTPPTFGQGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC",
+    "INSULIN_A": "GIVEQCCTSICSLYQLENYCN",
+    "INSULIN_B": "FVNQHLCGSHLVEALYLVCGERGFFYTPKT"
+  }
+}

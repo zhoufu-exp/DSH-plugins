@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Protein properties",
+    "description": "Adds a Protein properties panel to the sidebar. Paste FASTA (one molecule per record) or TSV (rows sharing an ID are chains of one molecule) and read Num_AA, MW, theoretical pI and A280 absorbance (Abs) as you type. In a multi-chain molecule, MW and Num_AA are sums across chains, while pI is solved for the whole molecule's zero net charge. All calculations run in the browser and sequences are never uploaded; inputs stay in local storage."
+  }
+}

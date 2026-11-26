@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "多序列比对工作台",
+    "description": "边输入边比对蛋白序列，以主序列为参照显示差异，并可用 ANARCI 注释抗体 CDR 区。",
+    "detail": "docs/DETAIL.md"
+  }
+}

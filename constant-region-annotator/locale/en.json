@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Constant-region annotation",
+    "description": "Adds a “Constant-region annotation” panel behind its own sidebar icon. Paste FASTA records, a TSV/CSV table (one row per molecule, one column per chain) or one chain, or drop a .fasta, .tsv, .csv or .xlsx file. Every chain is aligned to the parent IgG1 heavy, kappa and lambda constant regions kept under “Parent sequences”, and each difference is written in EU numbering as residue, position and replacement (N297G), with K447del for a residue missing from the sequence and “—” when the chain matches its parent. The table reports the covered EU range, aligned residues and identity per chain, can merge the chains of one molecule the way a design sheet writes them (“H: … | L: …”), and copies the rows or downloads them as Excel or CSV. Excel workbooks are read in the browser one worksheet at a time. Annotation runs locally and nothing is uploaded; the input and the parent sequences stay in local storage so a reload keeps them.",
+    "detail": "docs/DETAIL.md"
+  }
+}
