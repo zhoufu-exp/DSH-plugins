@@ -44,8 +44,7 @@ dsh plugin --profile <profile> add ./DSH-plugins/seq-table
 dsh plugin --profile <profile> add ./DSH-plugins/protparam
 dsh plugin --profile <profile> add ./DSH-plugins/tsv2fasta
 dsh plugin --profile <profile> add ./DSH-plugins/constant-region-annotator
-dash plugin --profile <profile> add ./DSH-plugins/antibody-db
-dash plugin --profile <profile> add ./DSH-plugins/antibody-db
+dsh plugin --profile <profile> add ./DSH-plugins/antibody-db
 ```
 
 从目录安装时 DSH 以 link 方式记录该目录，之后 `git pull` 更新仓库再重启 DSH 即可生效。其中 `msa-studio` 的 ANARCI 注释需要本机另有 Python 与 ANARCI（见该目录 README）。
@@ -147,6 +146,7 @@ dsh plugin --profile <profile> add ./DSH-plugins/seq-table
 dsh plugin --profile <profile> add ./DSH-plugins/protparam
 dsh plugin --profile <profile> add ./DSH-plugins/tsv2fasta
 dsh plugin --profile <profile> add ./DSH-plugins/constant-region-annotator
+dsh plugin --profile <profile> add ./DSH-plugins/antibody-db
 ```
 
 A directory install links the checkout, so a later `git pull` followed by a DSH restart updates the plugin in place. `msa-studio`'s ANARCI annotation additionally needs a local Python and ANARCI (see that directory's README).
