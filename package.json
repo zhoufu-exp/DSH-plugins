@@ -17,6 +17,7 @@
     "seq-table",
     "protparam",
     "tsv2fasta",
-    "constant-region-annotator"
+    "constant-region-annotator",
+    "antibody-db"
   ]
 }

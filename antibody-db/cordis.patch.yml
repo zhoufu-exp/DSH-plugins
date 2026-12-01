@@ -1,0 +1,4 @@
+- insert:
+    - id: antibody-db
+      name: 'dsh-antibody-db'
+      config: {}

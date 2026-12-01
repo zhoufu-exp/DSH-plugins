@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Antibody sequence database",
+    "description": "Deduplicate antibody sequences and keep them in one local JSON database. Paste FASTA, TSV/CSV or plain sequences; a record may hold up to four chains (H/L/M/N, e.g. a bispecific H+L+M+N). Matching is exact and sequence-only — one different residue is a new record, chain labels and input order never matter — then the record gets a permanent AB-000001 id. The Web panel in the left sidebar browses, searches, edits, exports and deletes records; its Time machine button rolls back to any of the last ten automatic snapshots; the antibody_db agent tool does the same from a chat. Nothing leaves this machine.",
+    "detail": "docs/DETAIL.md"
+  }
+}

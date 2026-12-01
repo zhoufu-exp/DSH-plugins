@@ -18,6 +18,7 @@ DeepSeek Harness（DSH）插件集合。每个子目录是一个独立、可单�
 | [protparam](./protparam/) | 蛋白理化性质工作台：FASTA 或多链 TSV → 氨基酸数、分子量、pI、A280 | Web |
 | [tsv2fasta](./tsv2fasta/) | 抗体 TSV（每行一个抗体、每列一条链）转 FASTA，按列追加 `_H`/`_L` 等链头后缀 | Web |
 | [constant-region-annotator](./constant-region-annotator/) | 从 FASTA、TSV/CSV 或 Excel 输入标注抗体恒定区突变（EU 编号） | Web |
+| [antibody-db](./antibody-db/) | 抗体序列查重库：按序列完全匹配查重入库，支持 H/L/M/N 多链、项目/注释、时光机快照回滚与导出 | Web |
 
 ### 安装
 
@@ -34,7 +35,7 @@ dsh plugin --profile web add dsh-workspace-editor
 
 开发或改动插件时，也可以克隆仓库后从目录安装：`dsh plugin --profile web add ./DSH-plugins/download-center`。
 
-表格中后 6 个插件（`molstar-viewer`、`msa-studio`、`seq-table`、`protparam`、`tsv2fasta`、`constant-region-annotator`）尚未发布到 npm，只能从仓库目录安装。把 `<profile>` 换成目标 profile（Desktop 版是 `desktop`，`dsh web` 是 `web`）：
+表格中后 7 个插件（`molstar-viewer`、`msa-studio`、`seq-table`、`protparam`、`tsv2fasta`、`constant-region-annotator`、`antibody-db`）尚未发布到 npm，只能从仓库目录安装。把 `<profile>` 换成目标 profile（Desktop 版是 `desktop`，`dsh web` 是 `web`）：
 
 ```bash
 dsh plugin --profile <profile> add ./DSH-plugins/molstar-viewer
@@ -43,6 +44,8 @@ dsh plugin --profile <profile> add ./DSH-plugins/seq-table
 dsh plugin --profile <profile> add ./DSH-plugins/protparam
 dsh plugin --profile <profile> add ./DSH-plugins/tsv2fasta
 dsh plugin --profile <profile> add ./DSH-plugins/constant-region-annotator
+dash plugin --profile <profile> add ./DSH-plugins/antibody-db
+dash plugin --profile <profile> add ./DSH-plugins/antibody-db
 ```
 
 从目录安装时 DSH 以 link 方式记录该目录，之后 `git pull` 更新仓库再重启 DSH 即可生效。其中 `msa-studio` 的 ANARCI 注释需要本机另有 Python 与 ANARCI（见该目录 README）。
@@ -86,7 +89,7 @@ DSH-plugins/
         └── zh.json
 ```
 
-仓库还包含 6 个插件目录：`molstar-viewer/`、`msa-studio/`、`seq-table/`、`protparam/`、`tsv2fasta/`、`constant-region-annotator/`。它们同样是完整插件包，另外附带 `src/`、`scripts/`、`test/`、`docs/` 等目录；`msa-studio/` 还带一个 `anarci-runner.py` 供 Host 半边调用。
+仓库还包含 7 个插件目录：`molstar-viewer/`、`msa-studio/`、`seq-table/`、`protparam/`、`tsv2fasta/`、`constant-region-annotator/`、`antibody-db/`。它们同样是完整插件包，另外附带 `src/`、`scripts/`、`test/`、`docs/` 等目录；`msa-studio/` 还带一个 `anarci-runner.py` 供 Host 半边调用。
 
 ### 开发
 
@@ -118,6 +121,7 @@ dsh --profile web --dump-config | grep -A2 -E 'download-center|workspace-editor'
 | [protparam](./protparam/) | Protein physicochemical properties: FASTA or multi-chain TSV to residue count, molecular weight, pI and A280 | Web |
 | [tsv2fasta](./tsv2fasta/) | Convert an antibody TSV (one row per antibody, one column per chain) into FASTA with per-column `_H`/`_L` header suffixes | Web |
 | [constant-region-annotator](./constant-region-annotator/) | Annotate antibody constant-region mutations in EU numbering from FASTA, TSV/CSV or Excel input | Web |
+| [antibody-db](./antibody-db/) | Antibody sequence database: exact sequence matching, H/L/M/N multi-chain records, projects and comments, time-machine snapshots and export | Web |
 
 ### Install
 
@@ -134,7 +138,7 @@ dsh plugin --profile web add dsh-workspace-editor
 
 To develop against a checkout, clone the repository and install from the directory instead: `dsh plugin --profile web add ./DSH-plugins/download-center`.
 
-The last six plugins in the table (`molstar-viewer`, `msa-studio`, `seq-table`, `protparam`, `tsv2fasta`, `constant-region-annotator`) are not published on npm yet and install from the repository directory only. Replace `<profile>` with your profile (the Desktop build uses `desktop`, `dsh web` uses `web`):
+The last seven plugins in the table (`molstar-viewer`, `msa-studio`, `seq-table`, `protparam`, `tsv2fasta`, `constant-region-annotator`, `antibody-db`) are not published on npm yet and install from the repository directory only. Replace `<profile>` with your profile (the Desktop build uses `desktop`, `dsh web` uses `web`):
 
 ```bash
 dsh plugin --profile <profile> add ./DSH-plugins/molstar-viewer
@@ -162,7 +166,7 @@ To upgrade, run `dsh plugin --profile web add <package>@latest` and restart DSH.
 
 Each top-level directory is a self-contained plugin package: `package.json` declares `dsh.bundle.patch` and `dsh.client`, `cordis.patch.yml` carries the package's own configuration layer, `index.js` is the host half and `client.js` the Web client half.
 
-Six more plugin directories live alongside them: `molstar-viewer/`, `msa-studio/`, `seq-table/`, `protparam/`, `tsv2fasta/` and `constant-region-annotator/`. They are complete plugin packages too and additionally ship `src/`, `scripts/`, `test/` and `docs/`; `msa-studio/` also carries an `anarci-runner.py` that its host half invokes.
+Seven more plugin directories live alongside them: `molstar-viewer/`, `msa-studio/`, `seq-table/`, `protparam/`, `tsv2fasta/`, `constant-region-annotator/` and `antibody-db/`. They are complete plugin packages too and additionally ship `src/`, `scripts/`, `test/` and `docs/`; `msa-studio/` also carries an `anarci-runner.py` that its host half invokes.
 
 ### License
 
