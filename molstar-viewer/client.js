@@ -16,13 +16,13 @@
  * and all copy is registered as this plugin's own locale namespace.
  */
 window.__ModuleLoader__.load({
-  id: '@local/molstar-viewer',
+  id: 'dsh-molstar-viewer',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
     const NS = 'molstarViewer'
-    const PACKAGE_ID = '@local/molstar-viewer'
+    const PACKAGE_ID = 'dsh-molstar-viewer'
     const KIND = 'molstar-viewer'
     const VIEWER_BASE = 'https://molstar.org/viewer/'
     const STORAGE_KEY = 'dsh.molstar-viewer.v1'
