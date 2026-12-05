@@ -3,30 +3,41 @@
  *
  * Registers one right-Sidebar tab type (`kind` `molstar-viewer`) whose body
  * embeds the official Mol* Viewer, a guide card that opens it, and a composer
- * launcher that opens or reveals that tab. Everything the viewer shows comes
- * from the URL query parameters documented at
- * https://molstar.org/viewer-docs/query-parameters/.
+ * launcher that opens or reveals that tab.
+ *
+ * Three structure sources use Mol*'s documented query parameters
+ * (https://molstar.org/viewer-docs/query-parameters/). A fourth source loads a
+ * MolViewSpec scene (`mvs-url`/`mvs-data`): the scene text is read from the
+ * Host's same-origin `/molstar-scene/scene.mvsj` route and inlined into the
+ * iframe URL, so session-driven scenes need no cross-origin request. Scenes too
+ * large to inline fall back to `mvs-url`.
  *
  * Plain lazy-CJS bundle: only `react` is resolved from the shell's module table,
  * and all copy is registered as this plugin's own locale namespace.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-molstar-viewer',
+  id: '@local/molstar-viewer',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
     const NS = 'molstarViewer'
-    const PACKAGE_ID = 'dsh-molstar-viewer'
+    const PACKAGE_ID = '@local/molstar-viewer'
     const KIND = 'molstar-viewer'
     const VIEWER_BASE = 'https://molstar.org/viewer/'
     const STORAGE_KEY = 'dsh.molstar-viewer.v1'
-    const MODES = ['pdb', 'afdb', 'url']
+    const SCENE_ROUTE = '/molstar-scene/scene.mvsj'
+    const MODES = ['scene', 'pdb', 'afdb', 'url']
     const PDB_PATTERN = /^[0-9][a-z0-9]{3}$/i
     const AFDB_PATTERN = /^([a-z0-9]{6}|[a-z0-9]{10})$/i
     const URL_PATTERN = /^https?:\/\/\S+$/i
     const SLOW_MS = 15000
     const GIVE_UP_MS = 30000
+    // An inlined scene rides in the iframe URL, which molstar.org receives as a
+    // request line. Mol* documents that URLs beyond ~2000 characters may not
+    // work in every browser, so this ceiling covers larger scenes only: past it
+    // the viewer loads the scene by URL instead.
+    const MAX_INLINE_SCENE_URL = 8000
 
     const EN = {
       openViewer: 'Open the molecular viewer',
@@ -35,25 +46,37 @@ window.__ModuleLoader__.load({
       guideDescription: 'Inspect protein and molecular structures with Mol*',
       frameTitle: 'Mol* molecular viewer',
       modeLabel: 'Structure source',
+      modeScene: 'Scene (MVS)',
       modePdb: 'PDB entry',
       modeAfdb: 'AlphaFold',
       modeUrl: 'File URL',
       idLabel: 'Structure identifier',
+      placeholderScene: 'Scene file URL (.mvsj)',
       placeholderPdb: '4-character PDB ID, e.g. 1crn',
       placeholderAfdb: 'UniProt accession, e.g. P69905',
       placeholderUrl: 'Publicly readable URL to a structure file',
       load: 'Load',
       reload: 'Reload',
       try: 'Try',
+      autoRefresh: 'Auto-refresh',
+      sceneHint: 'Edits to scenes/scene.mvsj reload automatically',
       openExternal: 'Open in Mol*',
       opensNewTab: 'Opens the same view in a new browser tab',
       loading: 'Loading the Mol* viewer…',
       slow: 'The Mol* viewer is taking a while to load.',
       failed: 'The Mol* viewer did not load.',
+      sceneByUrl: 'This scene is large, so it loads by URL.',
       empty: 'Enter a structure identifier.',
       invalidPdb: 'Enter a 4-character PDB ID such as 1crn.',
       invalidAfdb: 'Enter a 6- or 10-character UniProt accession such as P69905.',
       invalidUrl: 'Enter an http(s) URL to a structure file.',
+      invalidSceneUrl: 'Enter an http(s) URL to a .mvsj scene. Structure IDs belong to the PDB entry source.',
+      sceneLooksLikeId: 'That looks like a structure ID. Switch the source to PDB entry to load it.',
+      invalidScene: 'The scene file is not valid MolViewSpec JSON.',
+      sceneMissing: 'No scene file found. Create scenes/scene.mvsj in the plugin package.',
+      sceneFetchFailed: 'Could not read the scene file.',
+      sceneTooLarge: 'The scene file is larger than the 4 MiB limit.',
+      usePdb: 'Use a PDB entry',
     }
 
     const ZH = {
@@ -63,25 +86,37 @@ window.__ModuleLoader__.load({
       guideDescription: '使用 Mol* 查看蛋白质与分子结构',
       frameTitle: 'Mol* 分子查看器',
       modeLabel: '结构来源',
+      modeScene: '场景（MVS）',
       modePdb: 'PDB 编号',
       modeAfdb: 'AlphaFold',
       modeUrl: '结构文件网址',
       idLabel: '结构标识符',
+      placeholderScene: '场景文件网址（.mvsj）',
       placeholderPdb: '4 位 PDB 编号，例如 1crn',
       placeholderAfdb: 'UniProt 编号，例如 P69905',
       placeholderUrl: '结构文件的公开可读网址',
       load: '加载',
       reload: '重新加载',
       try: '试试',
+      autoRefresh: '自动刷新',
+      sceneHint: '修改 scenes/scene.mvsj 后自动重新加载',
       openExternal: '在 Mol* 中打开',
       opensNewTab: '在新浏览器标签页中打开同一视图',
       loading: '正在加载 Mol* 查看器…',
       slow: 'Mol* 查看器加载较慢。',
       failed: 'Mol* 查看器未能加载。',
+      sceneByUrl: '场景较大，改为通过网址加载。',
       empty: '请输入结构标识符。',
       invalidPdb: '请输入 4 位 PDB 编号，例如 1crn。',
       invalidAfdb: '请输入 6 位或 10 位 UniProt 编号，例如 P69905。',
       invalidUrl: '请输入结构文件的 http(s) 网址。',
+      invalidSceneUrl: '请输入 .mvsj 场景文件的 http(s) 网址；结构编号请改用 PDB 编号来源。',
+      sceneLooksLikeId: '这看起来是结构编号，请把来源切换到 PDB 编号。',
+      invalidScene: '场景文件不是有效的 MolViewSpec JSON。',
+      sceneMissing: '没有找到场景文件，请在插件目录的 scenes/scene.mvsj 中创建。',
+      sceneFetchFailed: '无法读取场景文件。',
+      sceneTooLarge: '场景文件超过 4 MiB 上限。',
+      usePdb: '改用 PDB 编号',
     }
 
     const EXAMPLES = [
@@ -103,6 +138,8 @@ window.__ModuleLoader__.load({
       '.dsm-button{height:26px;padding:0 10px;font:inherit;font-size:12px;color:var(--dsw-alias-label-primary);background:transparent;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;cursor:pointer;}',
       '.dsm-button:hover{background:var(--dsw-alias-interactive-bg-hover);}',
       '.dsm-button:focus-visible{outline-offset:1px;}',
+      '.dsm-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;}',
+      '.dsm-toggle input{width:13px;height:13px;margin:0;accent-color:var(--dsw-alias-state-business-primary);}',
       '.dsm-subbar{display:flex;align-items:center;gap:8px;padding:0 10px 8px;border-bottom:1px solid var(--dsw-alias-border-l1);}',
       '.dsm-chips{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}',
       '.dsm-chips::-webkit-scrollbar{display:none;}',
@@ -129,9 +166,39 @@ window.__ModuleLoader__.load({
       '.dsm-sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;}',
     ].join('')
 
+    /**
+     * The Host's base URL for this page. A browser page talks to the Host it
+     * was served from; the Desktop shell loads the page from file:// and points
+     * at the local Host through `__DSH_TRANSPORT__.streamBaseUrl`, so
+     * `location.origin` is "null" there and must not be used to build URLs.
+     */
+    function hostBaseUrl() {
+      const transport = window.__DSH_TRANSPORT__
+      if (transport !== null && transport !== undefined) {
+        const base = transport.streamBaseUrl
+        if (typeof base === 'string' && base.length > 0) return base
+      }
+      return document.baseURI
+    }
+
+    /** The Host address of this plugin's scene document. */
+    function localSceneUrl() {
+      return new URL(SCENE_ROUTE.replace(/^\//, ''), hostBaseUrl()).toString()
+    }
+
+    /** Whether a scene address belongs to this Host, so it can be read and inlined. */
+    function isHostUrl(value) {
+      try {
+        return new URL(value).origin === new URL(hostBaseUrl()).origin
+      } catch (error) {
+        return false
+      }
+    }
+
     /** Validate one structure reference, returning a dictionary key on failure. */
     function validate(mode, value) {
       if (value.length === 0) return 'empty'
+      if (mode === 'scene') return URL_PATTERN.test(value) ? null : 'invalidSceneUrl'
       if (mode === 'pdb') return PDB_PATTERN.test(value) ? null : 'invalidPdb'
       if (mode === 'afdb') return AFDB_PATTERN.test(value) ? null : 'invalidAfdb'
       return URL_PATTERN.test(value) ? null : 'invalidUrl'
@@ -148,7 +215,7 @@ window.__ModuleLoader__.load({
       return undefined
     }
 
-    /** Compose the Mol* Viewer URL for one loaded structure. */
+    /** Compose the Mol* Viewer URL for one structure reference. */
     function buildUrl(mode, value) {
       const url = new URL(VIEWER_BASE)
       if (mode === 'pdb') {
@@ -163,6 +230,19 @@ window.__ModuleLoader__.load({
       return url.toString()
     }
 
+    /** Compose the Mol* Viewer URL that fetches a MolViewSpec scene by address. */
+    function buildSceneUrl(sceneUrl) {
+      const url = new URL(VIEWER_BASE)
+      url.searchParams.set('mvs-format', 'mvsj')
+      url.searchParams.set('mvs-url', sceneUrl)
+      return url.toString()
+    }
+
+    /** Compose the Mol* Viewer URL that carries the scene JSON inline. */
+    function buildInlineSceneUrl(text) {
+      return VIEWER_BASE + '?mvs-format=mvsj&mvs-data=' + encodeURIComponent(text)
+    }
+
     function readPrefs() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -170,7 +250,7 @@ window.__ModuleLoader__.load({
         const parsed = JSON.parse(raw)
         if (!parsed || MODES.indexOf(parsed.mode) < 0) return null
         if (typeof parsed.value !== 'string' || validate(parsed.mode, parsed.value) !== null) return null
-        return { mode: parsed.mode, value: parsed.value }
+        return { mode: parsed.mode, value: parsed.value, autoRefresh: parsed.autoRefresh !== false }
       } catch (error) {
         return null
       }
@@ -185,7 +265,12 @@ window.__ModuleLoader__.load({
     }
 
     function initialView() {
-      const prefs = readPrefs() || { mode: 'pdb', value: '1crn' }
+      const prefs = readPrefs() || { mode: 'scene', value: localSceneUrl(), autoRefresh: true }
+      if (prefs.mode === 'scene') {
+        // The scene text is fetched and inlined after mount, so the first frame
+        // starts blank instead of firing a cross-origin scene request.
+        return { mode: 'scene', value: prefs.value, sceneUrl: prefs.value, src: 'about:blank', revision: 1 }
+      }
       return { mode: prefs.mode, value: prefs.value, src: buildUrl(prefs.mode, prefs.value), revision: 1 }
     }
 
@@ -261,6 +346,11 @@ window.__ModuleLoader__.load({
           const [loading, setLoading] = React.useState(true)
           const [slow, setSlow] = React.useState(false)
           const [gaveUp, setGaveUp] = React.useState(false)
+          const [autoRefresh, setAutoRefresh] = React.useState(() => readPrefs()?.autoRefresh !== false)
+          const [sceneByUrl, setSceneByUrl] = React.useState(false)
+          // ETag of the scene document actually loaded, the baseline the poll
+          // compares against. Undefined means no scene has been read yet.
+          const sceneEtag = React.useRef(undefined)
 
           React.useEffect(() => {
             if (!loading) return undefined
@@ -274,7 +364,115 @@ window.__ModuleLoader__.load({
             return () => window.clearTimeout(timer)
           }, [loading, view.revision])
 
+          // A restored scene tab starts blank: inline the current scene now.
+          React.useEffect(() => {
+            if (view.mode === 'scene' && view.src === 'about:blank') void loadScene(view.value)
+          }, [])
+
+          // Follow the scene document while this tab is open and visible. The
+          // loaded scene's own ETag is the baseline, so an edit made while the
+          // poll was off — or a file created after a missing-file failure —
+          // still reloads on the first successful check.
+          React.useEffect(() => {
+            if (view.mode !== 'scene' || view.sceneUrl === undefined || !autoRefresh) return undefined
+            const sceneUrl = view.sceneUrl
+            const check = async () => {
+              if (document.hidden) return
+              try {
+                const response = await fetch(sceneUrl, { method: 'HEAD', cache: 'no-store' })
+                if (!response.ok) return
+                const next = response.headers.get('etag')
+                if (next === null || next === sceneEtag.current) return
+                sceneEtag.current = next
+                void loadScene(sceneUrl, { syncDraft: false })
+              } catch (error) {
+                // A transient failure leaves the current scene in place.
+              }
+            }
+            const timer = window.setInterval(check, 2500)
+            return () => window.clearInterval(timer)
+          }, [view.mode, view.sceneUrl, autoRefresh])
+
+          /** Read the scene document and load it, inlining small scenes. */
+          async function loadScene(rawValue, options) {
+            const syncDraft = options === undefined || options.syncDraft !== false
+            let value = String(rawValue).trim()
+            // An empty field means "the bundled scene", so Load and Reload never
+            // dead-end on a cleared field.
+            if (value.length === 0) {
+              value = localSceneUrl()
+              if (syncDraft) setDraftValue(value)
+            }
+            if (!URL_PATTERN.test(value)) {
+              // A structure ID belongs to the PDB source, not to this field.
+              setError(PDB_PATTERN.test(value) ? 'sceneLooksLikeId' : 'invalidSceneUrl')
+              return
+            }
+            const sameHost = isHostUrl(value)
+            setLoading(true)
+            setSlow(false)
+            setGaveUp(false)
+            let text = null
+            if (sameHost) {
+              sceneEtag.current = undefined
+              try {
+                const response = await fetch(value, { cache: 'no-store' })
+                if (!response.ok) {
+                  let code = 'sceneFetchFailed'
+                  try {
+                    const body = await response.json()
+                    if (body !== null && typeof body === 'object') {
+                      if (body.error === 'scene-file-missing') code = 'sceneMissing'
+                      else if (body.error === 'too-large') code = 'sceneTooLarge'
+                    }
+                  } catch (error) {
+                    // Not this plugin's JSON response.
+                  }
+                  setError(code)
+                  setLoading(false)
+                  return
+                }
+                // The baseline the auto-refresh poll compares against: the
+                // document actually read, whether or not it parses.
+                sceneEtag.current = response.headers.get('etag') ?? undefined
+                const raw = await response.text()
+                // Inline the compact form: the scene rides in the iframe URL,
+                // and molstar.org answers it within its request-line limit.
+                text = JSON.stringify(JSON.parse(raw))
+              } catch (failure) {
+                setError(failure instanceof SyntaxError ? 'invalidScene' : 'sceneFetchFailed')
+                setLoading(false)
+                return
+              }
+            }
+            let src = buildSceneUrl(value)
+            let byUrl = false
+            if (text !== null) {
+              const inline = buildInlineSceneUrl(text)
+              if (inline.length <= MAX_INLINE_SCENE_URL) src = inline
+              else byUrl = true
+            }
+            setError(null)
+            setSceneByUrl(byUrl)
+            if (syncDraft) {
+              setDraftMode('scene')
+              setDraftValue(value)
+            }
+            setView(previous => ({
+              mode: 'scene',
+              value,
+              sceneUrl: sameHost ? value : undefined,
+              src,
+              revision: previous.revision + 1,
+            }))
+            writePrefs({ mode: 'scene', value, autoRefresh })
+          }
+
           function load(mode, rawValue) {
+            if (mode === 'scene') {
+              void loadScene(rawValue)
+              return
+            }
             const value = String(rawValue).trim()
             const problem = validate(mode, value)
             if (problem !== null) {
@@ -282,16 +480,21 @@ window.__ModuleLoader__.load({
               return
             }
             setError(null)
+            setSceneByUrl(false)
             setDraftMode(mode)
             setDraftValue(value)
             setLoading(true)
             setSlow(false)
             setGaveUp(false)
             setView(previous => ({ mode, value, src: buildUrl(mode, value), revision: previous.revision + 1 }))
-            writePrefs({ mode, value })
+            writePrefs({ mode, value, autoRefresh })
           }
 
           function reload() {
+            if (view.mode === 'scene') {
+              void loadScene(view.sceneUrl === undefined ? view.value : view.sceneUrl)
+              return
+            }
             setLoading(true)
             setSlow(false)
             setGaveUp(false)
@@ -300,16 +503,34 @@ window.__ModuleLoader__.load({
 
           function pickMode(mode) {
             setDraftMode(mode)
-            setDraftValue('')
+            setDraftValue(mode === 'scene' ? localSceneUrl() : '')
             setError(null)
           }
 
-          const modeLabel = { pdb: translate('modePdb'), afdb: translate('modeAfdb'), url: translate('modeUrl') }
-          const placeholder = { pdb: translate('placeholderPdb'), afdb: translate('placeholderAfdb'), url: translate('placeholderUrl') }
-          const externalLink = (label, className) =>
+          function toggleAutoRefresh(next) {
+            setAutoRefresh(next)
+            writePrefs({ mode: view.mode, value: view.value, autoRefresh: next })
+          }
+
+          const modeLabel = { scene: translate('modeScene'), pdb: translate('modePdb'), afdb: translate('modeAfdb'), url: translate('modeUrl') }
+          const placeholder = {
+            scene: translate('placeholderScene'),
+            pdb: translate('placeholderPdb'),
+            afdb: translate('placeholderAfdb'),
+            url: translate('placeholderUrl'),
+          }
+          // Before the first scene is inlined there is no viewer URL yet; the
+          // viewer with mvs-url is still the honest external target.
+          const externalSrc = view.src === 'about:blank' && view.mode === 'scene' ? buildSceneUrl(view.value) : view.src
+          const sceneProblem =
+            error === 'sceneMissing' ||
+            error === 'sceneFetchFailed' ||
+            error === 'invalidScene' ||
+            error === 'sceneTooLarge'
+          const externalLink = label =>
             h(
               'a',
-              { className, href: view.src, target: '_blank', rel: 'noreferrer noopener', title: translate('opensNewTab') },
+              { className: 'dsm-link', href: externalSrc, target: '_blank', rel: 'noreferrer noopener', title: translate('opensNewTab') },
               label,
             )
 
@@ -341,6 +562,7 @@ window.__ModuleLoader__.load({
                 'aria-invalid': error !== null,
                 'aria-describedby': 'dsm-error',
                 placeholder: placeholder[draftMode],
+                title: draftMode === 'scene' ? translate('sceneHint') : undefined,
                 onChange: event => {
                   setDraftValue(event.target.value)
                   setError(null)
@@ -356,6 +578,18 @@ window.__ModuleLoader__.load({
                 { type: 'button', className: 'dsm-button', onClick: () => load(draftMode, draftValue) },
                 translate('load'),
               ),
+              draftMode === 'scene'
+                ? h(
+                    'label',
+                    { className: 'dsm-toggle', title: translate('sceneHint') },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: autoRefresh,
+                      onChange: event => toggleAutoRefresh(event.target.checked),
+                    }),
+                    h('span', null, translate('autoRefresh')),
+                  )
+                : null,
             ),
             h(
               'div',
@@ -378,16 +612,26 @@ window.__ModuleLoader__.load({
                   ),
                 ),
               ),
-              externalLink(translate('openExternal'), 'dsm-link'),
+              externalLink(translate('openExternal')),
             ),
             error === null ? null : h('div', { className: 'dsm-error-row' }, h('span', { className: 'dsm-error', 'aria-hidden': true }, translate(error))),
+            sceneProblem
+              ? h(
+                  'div',
+                  { className: 'dsm-notice' },
+                  h('button', { type: 'button', className: 'dsm-button', onClick: reload }, translate('reload')),
+                  h('button', { type: 'button', className: 'dsm-button', onClick: () => load('pdb', '1crn') }, translate('usePdb')),
+                  externalLink(translate('openExternal')),
+                )
+              : null,
+            sceneByUrl && view.mode === 'scene' ? h('div', { className: 'dsm-notice' }, h('span', null, translate('sceneByUrl'))) : null,
             gaveUp && loading
               ? h(
                   'div',
                   { className: 'dsm-notice' },
                   h('span', null, translate('failed')),
                   h('button', { type: 'button', className: 'dsm-button', onClick: reload }, translate('reload')),
-                  externalLink(translate('openExternal'), 'dsm-link'),
+                  externalLink(translate('openExternal')),
                 )
               : null,
             h(
@@ -401,6 +645,9 @@ window.__ModuleLoader__.load({
                 allow: 'fullscreen',
                 referrerPolicy: 'no-referrer',
                 onLoad: () => {
+                  // The blank placeholder frame reports a load too; ignore it so
+                  // the scene fetch keeps the loading state.
+                  if (view.src === 'about:blank') return
                   setLoading(false)
                   setSlow(false)
                   setGaveUp(false)

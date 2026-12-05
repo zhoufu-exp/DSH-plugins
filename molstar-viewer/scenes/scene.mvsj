@@ -1,0 +1,502 @@
+{
+  "metadata": {
+    "version": "1",
+    "title": "Mol* scene channel \u2014 CD2/CD58 interface (1QA9 + 1HNF)"
+  },
+  "root": {
+    "kind": "root",
+    "children": [
+      {
+        "kind": "download",
+        "params": {
+          "url": "https://files.rcsb.org/download/1QA9.pdb"
+        },
+        "children": [
+          {
+            "kind": "parse",
+            "params": {
+              "format": "pdb"
+            },
+            "children": [
+              {
+                "kind": "structure",
+                "params": {
+                  "type": "assembly",
+                  "assembly_id": "1"
+                },
+                "children": [
+                  {
+                    "kind": "component",
+                    "params": {
+                      "selector": {
+                        "auth_asym_id": "A"
+                      }
+                    },
+                    "children": [
+                      {
+                        "kind": "representation",
+                        "params": {
+                          "type": "cartoon"
+                        },
+                        "children": [
+                          {
+                            "kind": "color",
+                            "params": {
+                              "color": "#3f7bd8"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "component",
+                    "params": {
+                      "selector": {
+                        "auth_asym_id": "B"
+                      }
+                    },
+                    "children": [
+                      {
+                        "kind": "representation",
+                        "params": {
+                          "type": "cartoon"
+                        },
+                        "children": [
+                          {
+                            "kind": "color",
+                            "params": {
+                              "color": "#e07b39"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "component",
+                    "params": {
+                      "selector": [
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 25
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 27
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 29
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 32
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 33
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 34
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 37
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 39
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 42
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 44
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 46
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 47
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 80
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 82
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 84
+                        },
+                        {
+                          "auth_asym_id": "B",
+                          "auth_seq_id": 85
+                        }
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "representation",
+                        "params": {
+                          "type": "ball_and_stick",
+                          "size_factor": 1.3
+                        },
+                        "children": [
+                          {
+                            "kind": "color",
+                            "params": {
+                              "selector": {
+                                "type_symbol": "C"
+                              },
+                              "color": "#909090"
+                            }
+                          },
+                          {
+                            "kind": "color",
+                            "params": {
+                              "selector": {
+                                "type_symbol": "N"
+                              },
+                              "color": "#3050f8"
+                            }
+                          },
+                          {
+                            "kind": "color",
+                            "params": {
+                              "selector": {
+                                "type_symbol": "O"
+                              },
+                              "color": "#ff0d0d"
+                            }
+                          },
+                          {
+                            "kind": "color",
+                            "params": {
+                              "selector": {
+                                "type_symbol": "S"
+                              },
+                              "color": "#e0b000"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "primitives",
+                    "params": {
+                      "color": "#e07b39",
+                      "label_color": "#202020",
+                      "label_show_tether": true,
+                      "label_tether_length": 1.5
+                    },
+                    "children": [
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            36.6,
+                            -1.67,
+                            24.91
+                          ],
+                          "text": "Glu25",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            35.13,
+                            5.16,
+                            23.49
+                          ],
+                          "text": "Leu27",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            34.57,
+                            11.64,
+                            22.3
+                          ],
+                          "text": "Lys29",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            30.65,
+                            16.03,
+                            25.71
+                          ],
+                          "text": "Lys32",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            29.41,
+                            13.9,
+                            22.82
+                          ],
+                          "text": "Asp33",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            30.49,
+                            10.48,
+                            21.56
+                          ],
+                          "text": "Lys34",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            32.89,
+                            3.23,
+                            20.54
+                          ],
+                          "text": "Glu37",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            31.52,
+                            -2.54,
+                            23.21
+                          ],
+                          "text": "Glu39",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            30.45,
+                            -4.18,
+                            18.26
+                          ],
+                          "text": "Glu42",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            29.48,
+                            2.0,
+                            16.44
+                          ],
+                          "text": "Arg44",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            27.62,
+                            8.2,
+                            15.86
+                          ],
+                          "text": "Phe46",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            25.9,
+                            10.97,
+                            13.97
+                          ],
+                          "text": "Ser47",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            39.37,
+                            0.31,
+                            31.08
+                          ],
+                          "text": "Pro80",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            43.69,
+                            2.4,
+                            30.92
+                          ],
+                          "text": "Ile82",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            44.55,
+                            7.99,
+                            32.7
+                          ],
+                          "text": "Asp84",
+                          "label_color": "#202020"
+                        }
+                      },
+                      {
+                        "kind": "primitive",
+                        "params": {
+                          "kind": "label",
+                          "position": [
+                            42.91,
+                            9.57,
+                            29.62
+                          ],
+                          "text": "Ser85",
+                          "label_color": "#202020"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "download",
+        "params": {
+          "url": "https://files.rcsb.org/download/1HNF.cif"
+        },
+        "children": [
+          {
+            "kind": "parse",
+            "params": {
+              "format": "mmcif"
+            },
+            "children": [
+              {
+                "kind": "structure",
+                "params": {
+                  "type": "model"
+                },
+                "children": [
+                  {
+                    "kind": "transform",
+                    "params": {
+                      "matrix": [
+                        0.764307,
+                        -0.170437,
+                        0.621922,
+                        0.0,
+                        0.115018,
+                        0.985006,
+                        0.128589,
+                        0.0,
+                        -0.634513,
+                        -0.026749,
+                        0.77245,
+                        0.0,
+                        20.65921,
+                        -9.988407,
+                        19.510155,
+                        1.0
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "component",
+                    "params": {
+                      "selector": "polymer"
+                    },
+                    "children": [
+                      {
+                        "kind": "representation",
+                        "params": {
+                          "type": "cartoon"
+                        },
+                        "children": [
+                          {
+                            "kind": "color",
+                            "params": {
+                              "color": "#2fb3a3"
+                            }
+                          },
+                          {
+                            "kind": "opacity",
+                            "params": {
+                              "opacity": 0.55
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "canvas",
+        "params": {
+          "background_color": "#ffffff"
+        }
+      }
+    ]
+  }
+}

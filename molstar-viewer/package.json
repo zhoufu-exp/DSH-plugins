@@ -1,6 +1,6 @@
 {
   "name": "dsh-molstar-viewer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
   },
-  "description": "Mol* molecular viewer in the right Sidebar of the DeepSeek Harness Web GUI",
+  "description": "Mol* molecular viewer in the right Sidebar of the DeepSeek Harness Web GUI, with a MolViewSpec scene channel",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -25,6 +25,7 @@
     "README.md",
     "locale/*.json",
     "docs",
+    "scenes",
     "icon.svg"
   ],
   "dsh": {
