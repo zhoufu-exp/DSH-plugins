@@ -187,34 +187,62 @@ export function parseFasta(text) {
 }
 
 /**
- * Split one delimited line into fields, honoring double quotes.
- * @param {string} line raw line.
+ * Split delimited text into records of fields. Double-quoted fields may span
+ * physical lines and may contain the delimiter, so one row can wrap across
+ * several lines (the form Excel writes for a cell with a line break).
+ * @param {string} text raw table text.
  * @param {string} delimiter single delimiter character.
- * @returns {string[]} fields.
+ * @returns {string[][]} one array of fields per logical record.
  */
-function splitDelimited(line, delimiter) {
-  if (delimiter !== ',') return line.split(delimiter);
-  const fields = [];
+function splitRecords(text, delimiter) {
+  const records = [];
+  let fields = [];
   let value = '';
   let quoted = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const ch = line[index];
-    if (ch === '"') {
-      if (quoted && line[index + 1] === '"') {
-        value += '"';
-        index += 1;
-      } else quoted = !quoted;
+  let atFieldStart = true;
+  for (let index = 0; index < text.length; index += 1) {
+    const ch = text[index];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[index + 1] === '"') {
+          value += '"';
+          index += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        value += ch;
+      }
       continue;
     }
-    if (ch === delimiter && !quoted) {
+    if (ch === '"' && atFieldStart) {
+      quoted = true;
+      atFieldStart = false;
+      continue;
+    }
+    if (ch === delimiter) {
       fields.push(value);
       value = '';
+      atFieldStart = true;
       continue;
     }
+    if (ch === '\n') {
+      fields.push(value);
+      records.push(fields);
+      fields = [];
+      value = '';
+      atFieldStart = true;
+      continue;
+    }
+    if (ch === '\r') continue;
     value += ch;
+    atFieldStart = false;
   }
-  fields.push(value);
-  return fields;
+  if (value !== '' || fields.length > 0) {
+    fields.push(value);
+    records.push(fields);
+  }
+  return records;
 }
 
 const NAME_COLUMNS = new Set(['name', 'id', 'clone', 'antibody', 'ab', 'construct', '名称', '编号', '抗体', '克隆', '抗体名称', '构建体']);
@@ -240,19 +268,22 @@ function headerKey(cell) {
 }
 
 /**
- * Parse a delimited table (TSV or CSV) with a header row. One row is one
- * antibody; the heavy and light columns become separate chains.
+ * Parse a delimited table (TSV or CSV) with a header row. One logical row is
+ * one antibody; a quoted field may wrap across lines, so cells with embedded
+ * newlines parse as a single value. The heavy and light columns become chains.
  * @param {string} text table text.
  * @returns {{entries: object[], issues: object[], recognized: boolean}} parsed entries.
  */
 export function parseTable(text) {
-  const lines = String(text ?? '').split(/\r?\n/).filter((line) => line.trim() !== '');
-  if (lines.length === 0) return { entries: [], issues: [], recognized: false };
-  const firstLine = lines[0];
+  const source = String(text ?? '');
+  const firstLine = source.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
+  if (!firstLine) return { entries: [], issues: [], recognized: false };
   const tabs = (firstLine.match(/\t/g) ?? []).length;
   const commas = (firstLine.match(/,/g) ?? []).length;
   const delimiter = tabs > 0 && tabs >= commas ? '\t' : ',';
-  const header = splitDelimited(firstLine, delimiter).map(headerKey);
+  const records = splitRecords(source, delimiter).filter((fields) => fields.some((field) => field.trim() !== ''));
+  if (records.length === 0) return { entries: [], issues: [], recognized: false };
+  const header = records[0].map(headerKey);
   const index = (set) => header.findIndex((cell) => set.has(cell));
   const nameAt = index(NAME_COLUMNS);
   const heavyAt = index(HEAVY_COLUMNS);
@@ -267,8 +298,8 @@ export function parseTable(text) {
   if (!recognized) return { entries: [], issues: [], recognized: false };
   const entries = [];
   const issues = [];
-  for (let row = 1; row < lines.length; row += 1) {
-    const fields = splitDelimited(lines[row], delimiter);
+  for (let row = 1; row < records.length; row += 1) {
+    const fields = records[row];
     if (fields.every((field) => field.trim() === '')) continue;
     const rawName = (headersOf(fields, nameAt) ?? '').trim();
     const name = rawName || `Row ${row + 1}`;

@@ -24,7 +24,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const TOOL_ITEMS = 25;
 
 export const name = 'antibody-db';
-export const inject = ['tools'];
+export const inject = ['tools', 'webServer'];
 
 /**
  * Resolve the configured database path against `$DSH_HOME`.
@@ -343,8 +343,10 @@ export function apply(ctx, config = {}) {
 
   ctx.effect(() => ctx.tools.register(tool), 'antibody-db: tool');
 
-  const web = ctx.get('webServer');
-  if (!web) return;
+  // A hard dependency: the panel API must exist whenever the Web host does.
+  // Declaring it in `inject` also makes Cordis wait for the service to start,
+  // instead of silently skipping route registration when `apply` runs early.
+  const web = ctx.webServer;
 
   const send = (res, status, body) => {
     res.statusCode = status;

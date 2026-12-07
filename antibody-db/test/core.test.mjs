@@ -162,6 +162,37 @@ test('注释 and 项目 table headers map to comments and project', () => {
   assert.equal(group.source, 'BsIgG');
 });
 
+test('quoted cells may span physical lines in TSV and CSV', () => {
+  const tsv = 'ID\tH\nZ261201-01\t"EVQLVESGG\nGGSLRLSC"\n';
+  const entry = parseTable(tsv).entries[0];
+  assert.equal(entry.name, 'Z261201-01');
+  assert.equal(entry.chains.length, 1);
+  assert.equal(entry.chains[0].sequence.replace(/\s/g, ''), 'EVQLVESGGGGSLRLSC');
+
+  const csv = 'name,H,notes\nA1,"QVQL\nVQSG","line1\nline2, with comma"\n';
+  const csvEntry = parseTable(csv).entries[0];
+  assert.equal(csvEntry.chains[0].sequence.replace(/\s/g, ''), 'QVQLVQSG');
+  assert.equal(csvEntry.notes, 'line1\nline2, with comma');
+});
+
+test('escaped quotes survive a quoted cell', () => {
+  const csv = 'name,H,notes\nA1,"QVQLVQSG","a""b"\n';
+  assert.equal(parseTable(csv).entries[0].notes, 'a"b');
+});
+
+test('a quoted multi-line sequence is ingested as one record', () => {
+  const sequence = 'EVQLVESGGGLVQPGGSLRLSCAASNFTFTDYGMNWFRQAPGKEREGVGWINTYTGEPTYAADFKRRFTFSLDTSKSTAYLQMNSLRAEDTAVYYC';
+  const wrapped = `${sequence.slice(0, 30)}\n${sequence.slice(30, 60)}\n${sequence.slice(60)}`;
+  const table = `ID\tH\nZ261201-01\t"${wrapped}"\n`;
+  const parsed = parseInput(table);
+  assert.equal(parsed.format, 'table');
+  const grouped = groupEntries(parsed.entries);
+  assert.equal(grouped.groups.length, 1);
+  const analysis = analyzeRecord(grouped.groups[0]);
+  assert.equal(analysis.ok, true, JSON.stringify(analysis.problems));
+  assert.equal(analysis.record.chains[0].length, sequence.length);
+});
+
 test('validation rejects short chains, internal stops and mixed types', () => {
   const short = analyzeRecord({ name: 'x', chains: [{ label: 'H', sequence: 'QVQLVQSGAEV' }] });
   assert.equal(short.ok, false);
