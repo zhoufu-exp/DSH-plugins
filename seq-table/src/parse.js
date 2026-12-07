@@ -7,6 +7,15 @@
  * constructs therefore produce one table row each, with one column per chain
  * type. Pure functions only: no DOM, no React, no Node APIs, so the browser
  * bundle and the unit tests share this file.
+ *
+ * Plain FASTA is accepted as well. When no header in the whole input carries a
+ * chain suffix — the `>ID` / `>ID description` shape of ordinary FASTA files,
+ * including files whose name has no extension — every record is one
+ * single-chain construct, and its sequence lands in `defaultChain` (H unless the
+ * caller says otherwise) instead of the “未标注” column. In that shape each `>`
+ * header starts a new row even when a `#` comment line opens the construct, so
+ * records are never concatenated by accident. A header description fills the
+ * comment when the construct has no `#` comment of its own.
  */
 
 /** Chain columns the request names, in output order. */
@@ -18,31 +27,57 @@ export const CORE_RESIDUES = 'ACDEFGHIKLMNPQRSTVWY';
 /** IUPAC ambiguity codes and selenocysteine/pyrrolysine, accepted without noise. */
 export const AMBIGUOUS_RESIDUES = 'BZXUOJ';
 
+/** Column that holds chains whose header carried no recognised chain suffix. */
+export const UNLABELED_COLUMN = '未标注';
+
 const CORE_SET = new Set(CORE_RESIDUES.split(''));
 const AMBIGUOUS_SET = new Set(AMBIGUOUS_RESIDUES.split(''));
 const CHAIN_SUFFIX = /^[A-Za-z][A-Za-z0-9]{0,3}$/;
 
+/** Internal marker for a chain whose header had no suffix; never a column name. */
+const PENDING_CHAIN = '';
+
 /**
- * Read one header line into an identifier and a chain label.
- * `2601B001.H` → `{ id: '2601B001', type: 'H' }`; a header without a recognised
- * suffix keeps the whole text as the identifier and reports an empty label.
+ * Read one header line into an identifier, a chain label and a FASTA description.
+ * `2601B001.H` → `{ id: '2601B001', type: 'H', description: '' }`;
+ * `seq1 Homo sapiens VHH` → `{ id: 'seq1', type: '', description: 'Homo sapiens VHH' }`.
+ * A header without a recognised suffix keeps the whole identifier and reports an
+ * empty label.
  * @param {string} header text after `>`.
- * @returns {{id: string, type: string}} parts.
+ * @returns {{id: string, type: string, description: string}} parts.
  */
 export function splitHeader(header) {
-  const dot = header.lastIndexOf('.');
+  const text = String(header == null ? '' : header).trim();
+  const space = text.search(/\s/);
+  const name = space < 0 ? text : text.slice(0, space);
+  const description = space < 0 ? '' : text.slice(space + 1).trim();
+  const dot = name.lastIndexOf('.');
   if (dot > 0) {
-    const suffix = header.slice(dot + 1);
+    const suffix = name.slice(dot + 1);
     if (CHAIN_SUFFIX.test(suffix)) {
-      return { id: header.slice(0, dot), type: suffix.toUpperCase() };
+      return { id: name.slice(0, dot), type: suffix.toUpperCase(), description };
     }
   }
-  return { id: header, type: '' };
+  return { id: name, type: '', description };
+}
+
+/**
+ * Accept only a plausible chain label from the caller; anything else falls back
+ * to heavy chain, the default for single-chain antibody fragments.
+ * @param {unknown} value requested chain label.
+ * @returns {string} validated upper-case label.
+ */
+function normalizeChain(value) {
+  const text = String(value == null ? '' : value).trim();
+  return CHAIN_SUFFIX.test(text) ? text.toUpperCase() : 'H';
 }
 
 /**
  * Convert the posted text into constructs with one sequence per chain type.
  * @param {string} rawText pasted text.
+ * @param {{defaultChain?: string}} [options] `defaultChain` receives the sequence
+ *   of every header without a chain suffix when the input is plain FASTA (no
+ *   header in the whole text carries one); it defaults to `H`.
  * @returns {{
  *   constructs: Array<{comment: string, id: string, chains: Record<string, string>}>,
  *   columns: string[],
@@ -50,9 +85,16 @@ export function splitHeader(header) {
  *   stats: {constructs: number, chains: number, residues: number, comments: number},
  * }} parsed input.
  */
-export function parseConstructs(rawText) {
+export function parseConstructs(rawText, options = {}) {
+  const defaultChain = normalizeChain(options?.defaultChain);
   const text = String(rawText == null ? '' : rawText).replace(/^\uFEFF/, '');
   const lines = text.split(/\r\n|\r|\n/);
+
+  // A text without a single chain suffix is record-oriented FASTA: every header
+  // carries a whole sequence, so each one starts its own row (see the header
+  // branch below) and the sequence goes to the default chain column.
+  const trimmed = lines.map((line) => line.trim()).filter((line) => line.length > 0);
+  const hasSuffix = trimmed.some((line) => line.startsWith('>') && splitHeader(line.slice(1)).type !== '');
 
   const constructs = [];
   const warnings = [];
@@ -66,7 +108,7 @@ export function parseConstructs(rawText) {
   let current = null;
   let chain = null;
   let strayLines = 0;
-  let headerWithoutComment = 0;
+  let pendingChains = 0;
   let order = 0;
 
   const warn = (level, code, params, message) => {
@@ -77,7 +119,15 @@ export function parseConstructs(rawText) {
   };
 
   const startConstruct = (comment) => {
-    current = { comment, id: '', chains: Object.create(null), order: order += 1, ids: [] };
+    current = {
+      comment,
+      description: '',
+      headerSeen: false,
+      id: '',
+      chains: Object.create(null),
+      order: order += 1,
+      ids: [],
+    };
     constructs.push(current);
     chain = null;
   };
@@ -85,34 +135,36 @@ export function parseConstructs(rawText) {
   const closeChain = () => {
     if (chain === null || current === null) return;
     const sequence = chain.parts.join('');
+    const pendingLabel = hasSuffix ? UNLABELED_COLUMN : defaultChain;
     if (sequence.length === 0) {
       warn('info', 'empty-chain',
-        { id: current.id || `#${current.order}`, chain: chain.type || '未标注' },
-        `构建体 ${current.id || `#${current.order}`} 的 ${chain.type || '未标注'} 链没有序列`);
+        { id: current.id || `#${current.order}`, chain: chain.type || pendingLabel },
+        `构建体 ${current.id || `#${current.order}`} 的 ${chain.type || pendingLabel} 链没有序列`);
       chain = null;
       return;
     }
-    if (chain.type === '') {
-      chain.type = '未标注';
-      warn('warn', 'unlabeled-header', {},
-        '部分标题缺少链后缀（例如 >ID.H）；这些序列放在“未标注”列，请确认');
+    const type = chain.type;
+    if (type === PENDING_CHAIN) {
+      // The column is decided after the whole text is read: plain FASTA sends the
+      // sequence to defaultChain, a mixed file keeps it in its own column.
+      pendingChains += 1;
+    } else if (!BASE_CHAIN_ORDER.includes(type) && !extraTypes.includes(type)) {
+      extraTypes.push(type);
+      warn('info', 'extra-chain', { chain: type },
+        `出现 H/L/M/N 之外的链类型“${type}”，已作为附加列输出`);
     }
-    if (!BASE_CHAIN_ORDER.includes(chain.type) && !extraTypes.includes(chain.type)) {
-      extraTypes.push(chain.type);
-      if (chain.type !== '未标注') {
-        warn('info', 'extra-chain', { chain: chain.type },
-          `出现 H/L/M/N 之外的链类型“${chain.type}”，已作为附加列输出`);
-      }
-    }
-    const previous = current.chains[chain.type];
+    const previous = current.chains[type];
     if (previous !== undefined) {
-      current.chains[chain.type] = previous + sequence;
+      current.chains[type] = previous + sequence;
       warn('warn', 'duplicate-chain',
-        { id: current.id || `#${current.order}`, chain: chain.type },
-        `构建体 ${current.id || `#${current.order}`} 出现重复的 ${chain.type} 链标题，序列已按出现顺序拼接`);
+        { id: current.id || `#${current.order}`, chain: type || pendingLabel },
+        `构建体 ${current.id || `#${current.order}`} 出现重复的 ${type || pendingLabel} 链标题，序列已按出现顺序拼接`);
     } else {
-      current.chains[chain.type] = sequence;
+      current.chains[type] = sequence;
     }
+    // A description only counts once its chain actually carries a sequence, so an
+    // empty header cannot label the next record.
+    if (chain.description && current.description === '') current.description = chain.description;
     current.ids.push(chain.id);
     chain = null;
   };
@@ -122,19 +174,28 @@ export function parseConstructs(rawText) {
     if (line.length === 0) return;
 
     if (line.startsWith('#')) {
+      // Consecutive comment lines above one header are one banner, not several
+      // comment-only constructs.
+      const comment = line.slice(1).trim();
+      if (current !== null && !current.headerSeen && Object.keys(current.chains).length === 0) {
+        current.comment = current.comment === '' ? comment : `${current.comment} ${comment}`;
+        return;
+      }
       closeChain();
-      startConstruct(line.slice(1).trim());
+      startConstruct(comment);
       return;
     }
 
     if (line.startsWith('>')) {
       closeChain();
-      if (current === null) {
-        headerWithoutComment += 1;
+      // Without any chain suffix a header carries a whole record: it opens a new
+      // row unless a `#` comment just opened one and nothing filled it yet.
+      if (current === null || (!hasSuffix && current.headerSeen)) {
         startConstruct('');
       }
-      const { id, type } = splitHeader(line.slice(1).trim());
-      chain = { id, type, parts: [] };
+      current.headerSeen = true;
+      const { id, type, description } = splitHeader(line.slice(1).trim());
+      chain = { id, type, description, parts: [] };
       return;
     }
 
@@ -152,11 +213,37 @@ export function parseConstructs(rawText) {
 
   closeChain();
 
+  // A text without any chain suffix is plain FASTA: one sequence per record, so
+  // it belongs in the default chain column rather than in a separate one.
+  const unlabeledTarget = hasSuffix ? UNLABELED_COLUMN : defaultChain;
+  if (pendingChains > 0) {
+    constructs.forEach((construct) => {
+      const pending = construct.chains[PENDING_CHAIN];
+      if (pending === undefined) return;
+      delete construct.chains[PENDING_CHAIN];
+      const fixed = construct.chains[unlabeledTarget];
+      construct.chains[unlabeledTarget] = fixed === undefined ? pending : fixed + pending;
+    });
+    if (!BASE_CHAIN_ORDER.includes(unlabeledTarget) && !extraTypes.includes(unlabeledTarget)) {
+      extraTypes.push(unlabeledTarget);
+    }
+    if (hasSuffix) {
+      warn('warn', 'unlabeled-header', {},
+        '部分标题缺少链后缀（例如 >ID.H）；这些序列放在“未标注”列，请确认');
+    } else {
+      warn('info', 'plain-fasta', { count: pendingChains, chain: unlabeledTarget },
+        `标题没有链后缀：${pendingChains} 条序列已放入 ${unlabeledTarget} 列`);
+    }
+  }
+
   // Chain identifiers inside one construct must agree; a mismatch means a typo
   // in a header, so the first identifier wins and the row is reported.
   constructs.forEach((construct) => {
     const ids = [...new Set(construct.ids.filter((id) => id.length > 0))];
     construct.id = ids[0] ?? '';
+    if (construct.comment === '' && construct.description !== '') {
+      construct.comment = construct.description;
+    }
     if (ids.length > 1) {
       warn('warn', 'id-mismatch',
         { id: construct.id, ids: ids.join(' / ') },
@@ -164,9 +251,28 @@ export function parseConstructs(rawText) {
     }
   });
 
+  // A record whose header carries no sequence would otherwise render as a blank
+  // row; drop it and say so. A comment that trails the last record is not a
+  // skipped record, and comment-only input is simply nothing to convert.
+  const records = constructs.filter((construct) => Object.keys(construct.chains).length > 0);
+  const skipped = constructs.filter((construct) => (
+    construct.headerSeen && Object.keys(construct.chains).length === 0
+  )).length;
+  if (skipped > 0) {
+    warn('info', 'empty-record', { count: skipped },
+      `有 ${skipped} 条记录没有任何序列，已跳过`);
+  }
+  if (hasSuffix) {
+    const noComment = records.filter((construct) => construct.comment === '').length;
+    if (noComment > 0) {
+      warn('info', 'header-without-comment', { count: noComment },
+        `有 ${noComment} 个构建体没有注释（既没有 # 注释，也没有标题描述）`);
+    }
+  }
+
   // Residue validation, on the assembled sequences.
   const chainCount = { total: 0, residues: 0 };
-  constructs.forEach((construct) => {
+  records.forEach((construct) => {
     Object.entries(construct.chains).forEach(([type, sequence]) => {
       chainCount.total += 1;
       chainCount.residues += sequence.length;
@@ -181,10 +287,6 @@ export function parseConstructs(rawText) {
     });
   });
 
-  if (headerWithoutComment > 0) {
-    warn('info', 'header-without-comment', { count: headerWithoutComment },
-      `有 ${headerWithoutComment} 个标题出现在 # 注释之前，这些行的“注释”列为空`);
-  }
   if (strayLines > 0) {
     warn('warn', 'stray-lines', { count: strayLines },
       `有 ${strayLines} 行序列出现在任何标题之前，已忽略`);
@@ -205,7 +307,7 @@ export function parseConstructs(rawText) {
   }
 
   const duplicateIds = new Map();
-  constructs.forEach((construct) => {
+  records.forEach((construct) => {
     if (!construct.id) return;
     duplicateIds.set(construct.id, (duplicateIds.get(construct.id) ?? 0) + 1);
   });
@@ -215,18 +317,22 @@ export function parseConstructs(rawText) {
       `构建体编号重复：${repeated.slice(0, 8).join(', ')}`);
   }
 
-  BASE_CHAIN_ORDER.forEach((type) => {
-    const missing = constructs.filter((construct) => !construct.chains[type]).length;
-    if (missing > 0 && missing < constructs.length) {
-      warn('info', 'missing-chain', { chain: type, count: missing },
-        `有 ${missing} 个构建体没有 ${type} 链，该列留空`);
-    }
-  });
+  // Missing-chain notes only make sense for multi-chain constructs; in plain
+  // FASTA every record has exactly one chain by definition.
+  if (hasSuffix) {
+    BASE_CHAIN_ORDER.forEach((type) => {
+      const missing = records.filter((construct) => !construct.chains[type]).length;
+      if (missing > 0 && missing < records.length) {
+        warn('info', 'missing-chain', { chain: type, count: missing },
+          `有 ${missing} 个构建体没有 ${type} 链，该列留空`);
+      }
+    });
+  }
 
   const columns = [...BASE_CHAIN_ORDER, ...extraTypes];
 
   return {
-    constructs: constructs.map(({ comment, id, chains }) => ({
+    constructs: records.map(({ comment, id, chains }) => ({
       comment,
       id,
       chains: Object.fromEntries(Object.entries(chains)),
@@ -234,10 +340,10 @@ export function parseConstructs(rawText) {
     columns,
     warnings,
     stats: {
-      constructs: constructs.length,
+      constructs: records.length,
       chains: chainCount.total,
       residues: chainCount.residues,
-      comments: constructs.filter((construct) => construct.comment.length > 0).length,
+      comments: records.filter((construct) => construct.comment.length > 0).length,
     },
   };
 }

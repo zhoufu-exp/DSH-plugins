@@ -1,17 +1,8 @@
 {
   "name": "dsh-seq-table",
-  "version": "1.0.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
-    "directory": "seq-table"
-  },
-  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/seq-table#readme",
-  "bugs": {
-    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
-  },
+  "version": "1.1.0",
   "type": "module",
-  "description": "Convert # comment / >ID.chain sequence text into an Excel table with comment, ID, H, L, M and N columns.",
+  "description": "Convert # comment / >ID.chain text or FASTA with no chain suffix (any file extension) into an Excel table with comment, ID, H, L, M and N columns.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -31,7 +22,9 @@
     "test"
   ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
@@ -41,5 +34,14 @@
         "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "seq-table"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/seq-table#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
   }
 }

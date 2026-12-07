@@ -19,7 +19,7 @@ writeFileSync(temp, `const React = globalThis.React;
 const PARSE = globalThis.PARSE;
 const XLSX = globalThis.XLSX;
 ${source}
-export { apply, SeqTablePage, PanelBoundary, SequenceDialog, SidebarIcon, DICT };
+export { apply, SeqTablePage, PanelBoundary, SequenceDialog, SidebarIcon, DICT, readTextFile, stemOf };
 `, 'utf8');
 
 const createElement = (type, props, ...children) => ({
@@ -227,7 +227,7 @@ console.log('sequence dialog renders the full chain and copies it');
 globalThis.localStorage = { getItem: () => JSON.stringify({ text: '' }), setItem: () => {} };
 const empty = ui.SeqTablePage();
 const emptyText = collect(empty).map(textOf).join(' ');
-if (!emptyText.includes('粘贴文本即可开始')) throw new Error('empty state missing');
+if (!emptyText.includes('粘贴文本或打开文件即可开始')) throw new Error('empty state missing');
 if (!buttonWith(empty, '复制表格')?.props.disabled) throw new Error('copy should be disabled with no rows');
 if (!buttonWith(empty, '下载 Excel')?.props.disabled) throw new Error('download should be disabled with no rows');
 console.log('empty state render passed');
@@ -236,7 +236,7 @@ globalThis.localStorage = { getItem: () => JSON.stringify({ text: 'ACDEFGHIK\nMN
 const stray = ui.SeqTablePage();
 const strayText = collect(stray).map(textOf).join(' ');
 if (!strayText.includes('没有识别到构建体')) throw new Error('stray-only input does not explain itself');
-if (strayText.includes('粘贴文本即可开始')) throw new Error('stray-only input still shows the empty state');
+if (strayText.includes('粘贴文本或打开文件即可开始')) throw new Error('stray-only input still shows the empty state');
 if (!strayText.includes('已忽略')) throw new Error('stray lines are not reported');
 console.log('unrecognised input is explained');
 
@@ -258,6 +258,67 @@ for (const expected of ['2601B001', 'Trontinemab']) {
   if (!bigText.includes(expected)) throw new Error(`missing ${expected}`);
 }
 console.log('real document rendered 16 rows');
+
+/* ---------------------------------------------------------------- *
+ * 6. Plain FASTA without chain suffixes renders into the H column
+ * ---------------------------------------------------------------- */
+
+const plainVhh = 'EVQLVESGGGLVQPGGSLRLSCAASNFTFTDYGMNWFRQAPGKEREGVGWINTYTGEPTYAADFKRRFTFSLDTSKSTAYLQMNSLRAEDTAVYYCARYSAGGALSDDSQSNLEAYDYWGQGTLVTVSS';
+const plainVhh2 = 'EVQLVESGGGLVQPGGSLRLSCAASGLTFTMYAMNWFRQAPGKEREGVGWINTYTGEPTYAADFKRRFTFSLDTSKSTAYLQMNSLRAEDTAVYYCAQETATFVKRNSEDEESSSDHYWGQGTLVTVSS';
+const plain = `>rank02_design_086_seed95042_lin129
+${plainVhh}
+>d091_sm33_cand0412
+${plainVhh2}
+`;
+globalThis.localStorage = {
+  getItem: () => JSON.stringify({ text: plain, fileName: 'bev_vhh_final_Dec07_2026' }),
+  setItem: () => {},
+};
+const plainTree = ui.SeqTablePage();
+const plainElements = collect(plainTree);
+const plainHeaders = plainElements.filter((node) => node.type === 'th').map((node) => textOf(node).trim());
+if (plainHeaders.join('|') !== '注释|ID|H|L|M|N') throw new Error(`plain FASTA headers: ${plainHeaders.join('|')}`);
+const plainRows = plainElements.filter((node) => node.type === 'tr').length - 1;
+if (plainRows !== 2) throw new Error(`expected 2 rows for plain FASTA, got ${plainRows}`);
+const plainText = plainElements.map(textOf).join(' ');
+if (!plainText.includes('rank02_design_086_seed95042_lin129')) throw new Error('plain FASTA ID missing');
+if (!plainText.includes('EVQLVESGGGLVQPGGSLRLSCAAS')) throw new Error('plain FASTA sequence is not in the H column');
+if (!plainText.includes('标题没有链后缀')) throw new Error('suffix-less input is not explained in the notes');
+if (plainText.includes('链后缀（例如 >ID.H）')) throw new Error('suffix-less input is wrongly reported as unlabeled');
+const plainCopy = buttonWith(plainTree, '复制表格');
+await plainCopy.props.onClick();
+const plainTsv = copied.at(-1) ?? '';
+const plainRow = plainTsv.split('\r\n')[1] ?? '';
+if (plainRow !== `\trank02_design_086_seed95042_lin129\t${plainVhh}\t\t\t`) {
+  throw new Error(`unexpected plain FASTA row: ${JSON.stringify(plainRow)}`);
+}
+console.log('plain FASTA renders into the H column');
+
+/* ---------------------------------------------------------------- *
+ * 7. File picker accepts extension-less FASTA and reads it as text
+ * ---------------------------------------------------------------- */
+
+const picker = plainElements.find((node) => node.type === 'input' && node.props?.type === 'file');
+if (!picker) throw new Error('file picker missing from the input panel');
+if (picker.props.accept !== undefined) throw new Error('the picker must not filter by extension');
+if (picker.props['aria-label'] !== '打开文件') throw new Error('the picker needs an accessible name');
+const chainSelect = plainElements.find((node) => node.type === 'select' && node.props?.['aria-label'] === '整个文件都没有链后缀时，序列放入哪一列');
+if (!chainSelect) throw new Error('the chain selector is missing');
+if (chainSelect.props.value !== 'H') throw new Error(`the chain selector must default to H, got ${chainSelect.props.value}`);
+const chainOptions = (chainSelect.children ?? []).flat().map((node) => node.props?.value);
+if (chainOptions.join('|') !== 'H|L|M|N') throw new Error(`unexpected chain options: ${chainOptions.join('|')}`);
+const fakeFile = { name: 'bev_vhh_final_Dec07_2026', size: plain.length, text: async () => plain };
+const loaded = await ui.readTextFile(fakeFile);
+if (loaded !== plain) throw new Error('readTextFile did not return the file content');
+if (ui.stemOf('bev_vhh_final_Dec07_2026.fasta') !== 'bev_vhh_final_Dec07_2026') throw new Error('stemOf mishandles a .fasta name');
+if (ui.stemOf('bev_vhh_final_Dec07_2026') !== 'bev_vhh_final_Dec07_2026') throw new Error('stemOf dropped an extension-less name');
+const readBack = PARSE.parseConstructs(loaded);
+if (readBack.constructs.length !== 2) throw new Error('a loaded extension-less file does not parse');
+// The change handler must swallow the event and reset the picker value.
+const pickTarget = { value: 'C:\\fake\\file', files: [fakeFile] };
+await picker.props.onChange({ target: pickTarget });
+if (pickTarget.value !== '') throw new Error('the picker value was not reset, so the same file cannot be picked twice');
+console.log('file picker loads extension-less FASTA text');
 
 try { unlinkSync(temp); } catch { /* already gone */ }
 console.log('render smoke test passed');

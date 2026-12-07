@@ -10,15 +10,35 @@
 const PANEL_ID = 'seq-table';
 const STORAGE_KEY = 'dsh.seq-table.v1';
 const MAX_RENDER_ROWS = 500;
+/** Refuse silently-several-second reads; a 20 MB FASTA is already ~120k records. */
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Above this many characters the workspace copy is not worth a localStorage try. */
+const MAX_STORAGE_CHARS = 2 * 1024 * 1024;
+/** Chain columns a suffix-less record may be assigned to. */
+const BASE_CHAIN_OPTIONS = ['H', 'L', 'M', 'N'];
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const DICT = {
   en: {
     panel: 'Sequence table',
     title: 'Sequence table converter',
-    subtitle: 'Turn # comment / >ID.chain text into a comment, ID, H, L, M, N table.',
+    subtitle: 'Turn # comment / >ID.chain text or plain FASTA into a comment, ID, H, L, M, N table.',
     inputLabel: 'Input',
-    inputHint: 'Paste the text. A line starting with # opens a construct, >ID.chain starts a chain, and every following line continues it — blank lines and wrapped fragments are joined automatically.',
+    inputHint: 'Paste the text, or press Open file. A line starting with # opens a construct, >ID.chain starts a chain, and every following line continues it — blank lines and wrapped fragments are joined automatically. Without any chain suffix in the file, every >ID header is one record: each becomes its own row and its sequence goes to the chain column chosen above.',
+    openFile: 'Open file',
+    openFileTitle: 'Read a FASTA or text file (any extension, or no extension)',
+    fileLoaded: 'File loaded',
+    reading: 'Reading',
+    fileEmpty: 'That file is empty',
+    fileTooBig: 'That file is too large to convert (over 20 MB)',
+    fileNotText: 'That file does not look like text',
+    fileNoHeader: 'No > header found — check that this is a FASTA file',
+    storageFailed: 'This content could not be saved locally, so a reload will lose it',
+    undo: 'Undo load',
+    undone: 'Restored the text from before the load',
+    chainForSuffixless: 'Column for records when no header in the file has a chain suffix',
+    chainLabel: 'No suffix →',
+    fileFailed: 'Could not read the file',
     example: 'Load example',
     exampleConfirm: 'Replace with the example?',
     clear: 'Clear',
@@ -33,10 +53,10 @@ const DICT = {
     started: 'Download started',
     downloadFailed: 'The browser blocked the download',
     fileName: 'File name',
-    emptyTitle: 'Paste text to start',
-    emptyBody: 'The table appears as you type. The comment becomes the first column; each chain type becomes its own column.',
+    emptyTitle: 'Paste text or open a file to start',
+    emptyBody: 'The table appears as you type. The comment becomes the first column and each chain type becomes its own column; when no header in the file has a chain suffix, records go to the chain column chosen above.',
     unrecognisedTitle: 'No construct recognised',
-    unrecognisedBody: 'The text has content, but no # comment and >ID.chain header pair was found. Check the notes below, or open the example.',
+    unrecognisedBody: 'The text has content, but no sequence header was found — neither >ID.chain nor a FASTA >ID record. Check the notes below, or open the example.',
     constructs: 'constructs',
     chains: 'chains',
     residues: 'aa',
@@ -44,7 +64,7 @@ const DICT = {
     notes: 'Notes',
     noData: 'No construct to convert yet.',
     tooManyRows: 'Only the first 500 rows are shown; copy and download still include every row.',
-    privacy: 'Conversion runs in this browser. The pasted text is kept in local storage so it survives a reload; nothing is uploaded, and a file is created only when you download one.',
+    privacy: 'Conversion runs in this browser. The text you paste or load is kept in local storage so it survives a reload; nothing is uploaded, and a file is created only when you download one.',
     reload: 'Reload',
     crashTitle: 'Sequence table failed to render',
     crashBody: 'Send the details below to the assistant, or reload the page.',
@@ -57,9 +77,11 @@ const DICT = {
     warn: {
       'empty-chain': 'Construct {id} has an empty {chain} chain.',
       'unlabeled-header': 'Some headers have no chain suffix (for example >ID.H); those sequences go to the “Unlabeled” column.',
+      'plain-fasta': 'No header carries a chain suffix: {count} sequences were placed in the {chain} column.',
       'extra-chain': 'Chain type “{chain}” is outside H/L/M/N and becomes an extra column.',
       'duplicate-chain': 'Construct {id} repeats the {chain} header; the sequences were joined in order.',
-      'header-without-comment': '{count} header(s) appear before any # comment, so their comment cell is empty.',
+      'header-without-comment': '{count} constructs have no comment — no # comment and no header description.',
+      'empty-record': '{count} record(s) had no sequence and were skipped.',
       'stray-lines': '{count} sequence line(s) appear before any header and were ignored.',
       'cleaned-lines': 'Spaces, digits and hyphens inside sequence lines were removed.',
       'stop-codons': 'Stop characters (*) were removed.',
@@ -73,9 +95,23 @@ const DICT = {
   zh: {
     panel: '序列转表格',
     title: '序列转表格',
-    subtitle: '把 # 注释 / >ID.链 的序列文本转成「注释、ID、H、L、M、N」表格。',
+    subtitle: '把 # 注释 / >ID.链 的序列文本或纯 FASTA（>ID）转成「注释、ID、H、L、M、N」表格。',
     inputLabel: '输入',
-    inputHint: '粘贴文本：# 开头的行开始一个构建体，>ID.链 开始一条链，其后所有行都归入该链——空行与折行会自动拼接。',
+    inputHint: '粘贴文本，或点「打开文件」。# 开头的行开始一个构建体，>ID.链 开始一条链，其后所有行都归入该链——空行与折行会自动拼接。整个文件都没有链后缀时，每个 >ID 标题就是一条记录：各自一行，序列放进上方选择的链列。',
+    openFile: '打开文件',
+    openFileTitle: '读取 FASTA 或文本文件（任意扩展名，含没有扩展名）',
+    fileLoaded: '已载入',
+    reading: '正在读取',
+    fileEmpty: '文件是空的',
+    fileTooBig: '文件太大，无法转换（超过 20 MB）',
+    fileNotText: '这个文件看起来不是文本',
+    fileNoHeader: '没有找到 > 标题，请确认是 FASTA 文件',
+    storageFailed: '这次内容没能保存在本地；刷新后会丢失',
+    undo: '撤销载入',
+    undone: '已恢复载入前的文本',
+    chainForSuffixless: '整个文件都没有链后缀时，序列放入哪一列',
+    chainLabel: '无后缀 →',
+    fileFailed: '文件读取失败',
     example: '载入示例',
     exampleConfirm: '用示例替换当前内容？',
     clear: '清空',
@@ -90,10 +126,10 @@ const DICT = {
     started: '已开始下载',
     downloadFailed: '浏览器阻止了下载',
     fileName: '文件名',
-    emptyTitle: '粘贴文本即可开始',
-    emptyBody: '表格会随输入实时生成：# 注释成为第一列，每种链型成为一列。',
+    emptyTitle: '粘贴文本或打开文件即可开始',
+    emptyBody: '表格会随输入实时生成：# 注释成为第一列，每种链型成为一列；整个文件都没有链后缀时，记录放进上方选择的链列。',
     unrecognisedTitle: '没有识别到构建体',
-    unrecognisedBody: '文本有内容，但没有找到「# 注释 + >ID.链」的结构。请查看下方提示，或载入示例对照。',
+    unrecognisedBody: '文本有内容，但没有找到序列标题（>ID.链 或 FASTA 的 >ID）。请查看下方提示，或载入示例对照。',
     constructs: '个构建体',
     chains: '条链',
     residues: 'aa',
@@ -101,7 +137,7 @@ const DICT = {
     notes: '提示',
     noData: '还没有可转换的构建体。',
     tooManyRows: '仅显示前 500 行；复制与下载仍包含全部数据。',
-    privacy: '转换在本机浏览器内完成。粘贴的内容保存在浏览器本地存储中，刷新后仍在；不会上传，只有点击下载时才会生成文件。',
+    privacy: '转换在本机浏览器内完成。粘贴或载入的文本保存在浏览器本地存储中，刷新后仍在；不会上传，只有点击下载时才会生成文件。',
     reload: '刷新页面',
     crashTitle: '序列转表格面板渲染失败',
     crashBody: '请把下面的信息发给助手，或刷新页面重试。',
@@ -114,9 +150,11 @@ const DICT = {
     warn: {
       'empty-chain': '构建体 {id} 的 {chain} 链没有序列',
       'unlabeled-header': '部分标题缺少链后缀（例如 >ID.H）；这些序列放在“未标注”列，请确认',
+      'plain-fasta': '标题没有链后缀：{count} 条序列已放入 {chain} 列',
       'extra-chain': '出现 H/L/M/N 之外的链类型“{chain}”，已作为附加列输出',
       'duplicate-chain': '构建体 {id} 出现重复的 {chain} 链标题，序列已按出现顺序拼接',
-      'header-without-comment': '有 {count} 个标题出现在 # 注释之前，这些行的“注释”列为空',
+      'header-without-comment': '有 {count} 个构建体没有注释（既没有 # 注释，也没有标题描述）',
+      'empty-record': '有 {count} 条记录没有任何序列，已跳过',
       'stray-lines': '有 {count} 行序列出现在任何标题之前，已忽略',
       'cleaned-lines': '序列行中的非字母字符（空格、数字、连字符）已自动去除',
       'stop-codons': '序列中的终止符 * 已去除',
@@ -206,8 +244,10 @@ function readStored() {
 function writeStored(value) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    return true;
   } catch {
-    // A browser that refuses storage still converts normally.
+    // A browser that refuses storage still converts normally; the caller warns.
+    return false;
   }
 }
 
@@ -286,9 +326,40 @@ function saveBlob(blob, name) {
 }
 
 /* ------------------------------------------------------------------ *
- * Example document
+ * File input
  * ------------------------------------------------------------------ */
 
+/**
+ * Read a picked file as UTF-8 text.
+ *
+ * `accept` is deliberately left off the picker: FASTA exports often have no
+ * extension at all, and an extension filter would hide them. Blob.text() is used
+ * when the browser has it, with FileReader as the older fallback.
+ * @param {{name?: string, text?: Function}} file picked file.
+ * @returns {Promise<string>} file content.
+ */
+async function readTextFile(file) {
+  if (!file) throw new Error('no file');
+  if (typeof file.text === 'function') return String(await file.text());
+  if (typeof FileReader === 'function') {
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(reader.error ?? new Error('read error'));
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+  throw new Error('file reading is unavailable');
+}
+
+/** Strip one trailing extension so the download name follows the source file. */
+function stemOf(name) {
+  return String(name ?? '').replace(/\.[^./\\]*$/, '').trim();
+}
+
+/* ------------------------------------------------------------------ *
+ * Example document
+ * ------------------------------------------------------------------ */
 function exampleFor(language) {
   const first = language === 'zh' ? '#Nirsevimab 示例' : '#Nirsevimab example';
   const second = language === 'zh' ? '#只有重链的示例' : '#Heavy chain only';
@@ -410,21 +481,41 @@ function SeqTablePage() {
       ? stored.fileName
       : defaultFileName()
   ));
+  const [defaultChain, setDefaultChain] = React.useState(() => {
+    const saved = stored && typeof stored.defaultChain === 'string' ? stored.defaultChain.toUpperCase() : '';
+    return BASE_CHAIN_OPTIONS.includes(saved) ? saved : 'H';
+  });
   const [status, setStatus] = React.useState({ tone: 'info', text: '' });
   const [armed, setArmed] = React.useState(null);
   const [detail, setDetail] = React.useState(null);
+  const [undo, setUndo] = React.useState(null);
+  const [storageNote, setStorageNote] = React.useState('');
+  const reading = React.useRef(false);
+  const undoSeq = React.useRef(0);
 
   const deferredText = React.useDeferredValue(text);
-  const parsed = React.useMemo(() => PARSE.parseConstructs(deferredText), [deferredText]);
+  const parsed = React.useMemo(
+    () => PARSE.parseConstructs(deferredText, { defaultChain }),
+    [deferredText, defaultChain],
+  );
   const table = React.useMemo(
     () => PARSE.buildTable(parsed, { comment: t('headerComment'), id: t('headerId') }),
     [parsed, t],
   );
 
   React.useEffect(() => {
-    const timer = setTimeout(() => writeStored({ text, fileName }), 400);
+    const timer = setTimeout(() => {
+      // localStorage cannot hold a multi-megabyte FASTA; skip the doomed write
+      // instead of re-serialising it on every keystroke.
+      if (text.length > MAX_STORAGE_CHARS) {
+        setStorageNote(text.length > 0 ? t('storageFailed') : '');
+        return;
+      }
+      const saved = writeStored({ text, fileName, defaultChain });
+      setStorageNote(saved ? '' : t('storageFailed'));
+    }, 400);
     return () => clearTimeout(timer);
-  }, [text, fileName]);
+  }, [text, fileName, defaultChain]);
 
   React.useEffect(() => {
     if (detail === null) return undefined;
@@ -488,6 +579,57 @@ function SeqTablePage() {
     flash(ok ? 'ok' : 'error', ok ? `${t('started')} · ${name}` : t('downloadFailed'));
   };
 
+  /** Load a picked FASTA/text file into the editor and follow its name. */
+  const pickFile = async (event) => {
+    const target = event?.target;
+    const file = target?.files?.[0];
+    if (target) target.value = '';
+    if (!file) return;
+    if (reading.current) return;
+    if (typeof file.size === 'number' && file.size === 0) {
+      flash('error', `${t('fileEmpty')} · ${file.name}`);
+      return;
+    }
+    if (typeof file.size === 'number' && file.size > MAX_FILE_BYTES) {
+      flash('error', `${t('fileTooBig')} · ${file.name}`);
+      return;
+    }
+    reading.current = true;
+    setArmed(null);
+    flash('info', `${t('reading')} · ${file.name}`);
+    try {
+      const loaded = await readTextFile(file);
+      if (loaded.includes('\u0000')) {
+        flash('error', `${t('fileNotText')} · ${file.name}`);
+        return;
+      }
+      const previous = { text, name: fileName };
+      setText(loaded);
+      const stem = stemOf(file.name);
+      if (stem) setFileName(stem);
+      if (/^\s*>/m.test(loaded)) {
+        flash('ok', `${t('fileLoaded')} · ${file.name}`);
+      } else {
+        flash('warn', `${t('fileNoHeader')} · ${file.name}`);
+      }
+      const seq = (undoSeq.current += 1);
+      setUndo({ ...previous, seq });
+      setTimeout(() => setUndo((current) => (current && current.seq === seq ? null : current)), 8000);
+    } catch {
+      flash('error', `${t('fileFailed')} · ${file.name}`);
+    } finally {
+      reading.current = false;
+    }
+  };
+
+  const undoLoad = () => {
+    if (!undo || reading.current) return;
+    setText(undo.text);
+    if (undo.name) setFileName(undo.name);
+    setUndo(null);
+    flash('ok', t('undone'));
+  };
+
   const loadExample = () => {
     if (text.trim().length > 0 && armed !== 'example') {
       setArmed('example');
@@ -495,6 +637,7 @@ function SeqTablePage() {
       return;
     }
     setArmed(null);
+    setUndo(null);
     setText(exampleFor(currentLanguage()));
     flash('info', '');
   };
@@ -506,6 +649,7 @@ function SeqTablePage() {
       return;
     }
     setArmed(null);
+    setUndo(null);
     setText('');
     flash('info', '');
   };
@@ -576,13 +720,32 @@ function SeqTablePage() {
       React.createElement('aside', { className: 'sst-side' },
         React.createElement('div', { className: 'sst-side-head' },
           React.createElement('span', null, t('inputLabel')),
-          React.createElement('span', { className: 'sst-count' }, `${text.length} ${t('characters')}`)),
+          React.createElement('span', { className: 'sst-side-tools' },
+            React.createElement('label', { className: 'sst-chain', title: t('chainForSuffixless') },
+              React.createElement('span', { className: 'sst-chain-label' }, t('chainLabel')),
+              React.createElement('select', {
+                className: 'sst-chain-select',
+                value: defaultChain,
+                'aria-label': t('chainForSuffixless'),
+                onChange: (event) => { setUndo(null); setDefaultChain(event.target.value); },
+              }, BASE_CHAIN_OPTIONS.map((type) => (
+                React.createElement('option', { key: type, value: type }, type)
+              )))),
+            React.createElement('label', { className: 'sst-linkbtn', title: t('openFileTitle') },
+              t('openFile'),
+              React.createElement('input', {
+                className: 'sst-sr-only',
+                type: 'file',
+                onChange: pickFile,
+                'aria-label': t('openFile'),
+              })),
+            React.createElement('span', { className: 'sst-count' }, `${text.length} ${t('characters')}`))),
         React.createElement('textarea', {
           className: 'sst-editor',
           value: text,
           spellCheck: false,
           placeholder: '#注释\n>ID.H\nQVQLVQSG…\n>ID.L\nDIQMTQS…',
-          onChange: (event) => setText(event.target.value),
+          onChange: (event) => { setUndo(null); setText(event.target.value); },
           'aria-label': t('inputLabel'),
         }),
         React.createElement('p', { className: 'sst-hint' }, t('inputHint'))),
@@ -617,7 +780,10 @@ function SeqTablePage() {
               className: `sst-status is-${status.tone}`,
               role: 'status',
               'aria-live': 'polite',
-            }, status.text))),
+            }, status.text),
+            undo === null ? null : React.createElement('button', {
+              type: 'button', className: 'sst-btn is-small', onClick: undoLoad,
+            }, t('undo')))),
 
         React.createElement('div', { className: 'sst-table-wrap' },
           hasRows
@@ -641,7 +807,8 @@ function SeqTablePage() {
           : null)),
 
     React.createElement('footer', { className: 'sst-foot' },
-      React.createElement('span', { className: 'sst-privacy' }, t('privacy'))),
+      React.createElement('span', { className: 'sst-privacy' }, t('privacy')),
+      storageNote === '' ? null : React.createElement('span', { className: 'sst-storage' }, storageNote)),
 
     detail === null ? null : React.createElement(SequenceDialog, {
       detail,
@@ -691,7 +858,30 @@ const CSS = `
   padding: 12px; border-right: 1px solid var(--dsw-alias-border-l1);
   min-height: 0; box-sizing: border-box; overflow: auto;
 }
-.sst-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.sst-side-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap;
+  font-size: 12px; color: var(--dsw-alias-label-secondary);
+}
+.sst-side-tools { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sst-linkbtn {
+  position: relative; display: inline-flex; align-items: center; min-height: 24px;
+  cursor: pointer; padding: 2px 6px; border-radius: 6px;
+  color: var(--dsw-alias-brand-primary); font-size: 12px; white-space: nowrap;
+}
+.sst-linkbtn:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.sst-linkbtn:focus-within { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.sst-chain { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; white-space: nowrap; }
+.sst-chain-label { color: var(--dsw-alias-label-secondary); }
+.sst-chain-select {
+  height: 24px; width: 52px; box-sizing: border-box; padding: 0 2px; border-radius: 6px;
+  font-size: 11.5px; font-family: inherit;
+  border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+.sst-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .sst-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sst-editor {
   flex: 1; min-height: 140px; resize: none; width: 100%; box-sizing: border-box;
@@ -769,6 +959,7 @@ const CSS = `
   padding: 7px 14px; border-top: 1px solid var(--dsw-alias-border-l1);
   font-size: 11px; color: var(--dsw-alias-label-secondary);
 }
+.sst-storage { color: var(--dsw-alias-state-warn-primary); }
 .sst-modal {
   position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
   padding: 24px; background: var(--dsw-alias-bg-mask-1);

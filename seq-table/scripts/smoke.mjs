@@ -33,7 +33,7 @@ const React = {
 
 vm.runInThisContext(source, { filename: 'client.js' });
 if (!definition) throw new Error('module loader was not called');
-if (definition.id !== 'dsh-seq-table') throw new Error('unexpected module id: ' + definition.id);
+if (definition.id !== '@local/seq-table') throw new Error('unexpected module id: ' + definition.id);
 
 const bundle = definition.factory((name) => {
   if (name === 'react') return React;
