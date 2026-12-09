@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Patent sequences",
+    "description": "Query and download the DNA or protein sequences disclosed in USPTO, WIPO/PCT, EPO, JPO and KIPO patents. Open “Patent sequences” in the sidebar panel list: enter one patent number per line (e.g. US10517942, WO2010138675, EP0054331), choose a database and format, press “Search”, then “Download” the selected records as FASTA, EMBL or GenBank. The agent tools patent_seq_search, patent_seq_fetch and patent_seq_family do the same from a chat. Searches are sent only to EBI patentdata (via dbfetch) and the NCBI GenBank patent division; no key is needed. The panel keeps your last input and settings in this browser, and no sequence data is stored. WIPO/PCT records come from NCBI only, because EBI patentdata has no WO set, and JP/KR coverage is strongest for proteins.",
+    "detail": "docs/DETAIL.md"
+  }
+}

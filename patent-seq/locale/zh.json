@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "专利序列查询",
+    "description": "按专利号检索并下载 USPTO、WIPO/PCT、EPO、JPO、KIPO 专利中的 DNA 与蛋白序列。在侧边栏面板列表打开「专利序列查询」：每行输入一个专利号（如 US10517942、WO2010138675、EP0054331），选择数据库与格式，点「检索」，再点「下载」把选中记录存为 FASTA、EMBL 或 GenBank。智能体工具 patent_seq_search、patent_seq_fetch、patent_seq_family 在对话中完成同样的事。检索只发往 EBI patentdata（经 dbfetch）与 NCBI GenBank 专利分部，无需密钥；面板会在本浏览器保存上次输入与设置，不保存序列数据。WIPO/PCT 记录只来自 NCBI（EBI patentdata 没有 WO 数据集），JPO/KIPO 的蛋白覆盖强于核酸。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

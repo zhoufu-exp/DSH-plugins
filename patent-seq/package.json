@@ -1,0 +1,47 @@
+{
+  "name": "dsh-patent-seq",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Query and download patent sequences from USPTO, WIPO/PCT, EPO, JPO and KIPO: an agent tool, a dbfetch-style Web panel, and local FASTA/EMBL downloads.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhoufu-exp/DSH-plugins.git",
+    "directory": "patent-seq"
+  },
+  "homepage": "https://github.com/zhoufu-exp/DSH-plugins/tree/main/patent-seq#readme",
+  "bugs": {
+    "url": "https://github.com/zhoufu-exp/DSH-plugins/issues"
+  }
+}
